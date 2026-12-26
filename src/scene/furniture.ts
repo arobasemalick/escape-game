@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Stopper } from '../game/content.ts';
 import { createGlass, createLiqueur, type Materials } from './materials.ts';
 import { seededRandom } from './patterns.ts';
 import { createBox, createCushion, createMolding, createSolid, createTurned, placeAt } from './shapes.ts';
@@ -66,13 +67,11 @@ export function createConsoleTable(m: Materials, width = 2.1, height = 0.84, dep
   return group;
 }
 
-export type StopperShape = 'ball' | 'cube' | 'pyramid' | 'ring' | 'needle' | 'clover' | 'crown' | 'hourglass';
-
 /**
  * Stoppers are clues: each one must be recognizable from across the room by its
  * outline alone, without relying on color or small details. Their base is at y = 0.
  */
-function createStopper(shape: StopperShape, material: THREE.Material): THREE.Object3D {
+function createStopper(shape: Stopper, material: THREE.Material): THREE.Object3D {
   switch (shape) {
     case 'ball':
       return placeAt(createSolid(new THREE.SphereGeometry(0.05, 32, 24), material), 0, 0.047, 0);
@@ -115,7 +114,7 @@ function createStopper(shape: StopperShape, material: THREE.Material): THREE.Obj
   }
 }
 
-export function createDecanter(color: string, shape: StopperShape, m: Materials, opacity = 0.92): THREE.Group {
+export function createDecanter(color: string, shape: Stopper, m: Materials, opacity = 0.92): THREE.Group {
   const group = new THREE.Group();
   const facets = 10;
   const glass = createTurned(

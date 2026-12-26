@@ -1,6 +1,7 @@
 // Puts the scene together: room, furniture and lights.
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import type { Stopper } from '../game/content.ts';
 import {
   createArmchair,
   createCabinet,
@@ -9,14 +10,13 @@ import {
   createPlant,
   createSconce,
   createTableLamp,
-  type StopperShape,
 } from './furniture.ts';
 import { createMaterials } from './materials.ts';
 import { createRoom } from './room.ts';
 import { placeAt } from './shapes.ts';
 import { createWindow } from './window.ts';
 
-const DECANTERS: readonly (readonly [color: string, stopper: StopperShape, opacity?: number])[] = [
+const DECANTERS: readonly (readonly [color: string, stopper: Stopper, opacity?: number])[] = [
   ['#0f6b33', 'needle'], ['#c4620a', 'cube'], ['#8c0d14', 'ball'],
   ['#123f8f', 'pyramid'], ['#54207a', 'crown'], ['#8fa09a', 'clover', 0.4],
 ];

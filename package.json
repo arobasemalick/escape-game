@@ -9,13 +9,16 @@
     "lint": "eslint --cache .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "screenshots": "node scripts/screenshots.ts"
+    "screenshots": "node scripts/screenshots.ts",
+    "notebooks": "node scripts/notebooks.ts"
   },
   "dependencies": {
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource/josefin-sans": "^6.0.0",
+    "@fontsource/limelight": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
     "@types/three": "^0.188.0",
