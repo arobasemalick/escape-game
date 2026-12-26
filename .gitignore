@@ -155,3 +155,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Style references: unknown rights, do not publish
+references/
+
+# Generated files: PDF notebooks and trial game (hidden content)
+notebooks/
+public/trial.dat
+
+# Playwright
+test-results/
+playwright-report/
+screenshots/
