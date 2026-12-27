@@ -7,6 +7,8 @@ export interface View {
   readonly target: Point;
   /** Vertical field of view, in degrees: the smaller it is, the closer things look. */
   readonly fov: number;
+  /** Where "Back" leads. By default, to the view of the whole place. */
+  readonly parent?: string;
 }
 
 const GLIDE_SECONDS = 1.2;

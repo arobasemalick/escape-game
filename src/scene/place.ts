@@ -1,6 +1,6 @@
 // A place of the game, in 3D. The stage (ui/scene-stage.ts) draws it without knowing what it contains.
-import type * as THREE from 'three';
-import type { CampaignAction, CampaignState } from '../game/campaign.ts';
+import * as THREE from 'three';
+import type { Campaign, CampaignAction, CampaignState } from '../game/campaign.ts';
 import type { Hotspot } from '../ui/hotspots.ts';
 import type { View } from './views.ts';
 
@@ -27,3 +27,25 @@ export interface Place {
 }
 
 export type CreatePlace = (controls: PlaceControls) => Place;
+
+/** Box to click, from its center and its size. */
+export const createZone = (x: number, y: number, z: number, width: number, height: number, depth: number) =>
+  new THREE.Box3(
+    new THREE.Vector3(x - width / 2, y - height / 2, z - depth / 2),
+    new THREE.Vector3(x + width / 2, y + height / 2, z + depth / 2),
+  );
+
+/** Goes towards a value quickly at first, then gently, whatever the number of images per second. */
+export function approach(from: number, to: number, elapsed: number, speed = 9): number {
+  const next = to + (from - to) * Math.exp(-speed * elapsed);
+  return Math.abs(next - to) < 0.0005 ? to : next;
+}
+
+export const isSolved = (state: CampaignState, puzzle: number) =>
+  state.puzzle > puzzle || (state.puzzle === puzzle && state.phase !== 'playing');
+
+/** Values to display for a puzzle: the current ones, its solution once it is behind, nothing before it starts. */
+export function valuesAt(state: CampaignState, campaign: Campaign, puzzle: number): CampaignState['values'] | undefined {
+  if (state.puzzle < puzzle) return undefined;
+  return state.puzzle > puzzle ? campaign[puzzle]?.solution : state.values;
+}

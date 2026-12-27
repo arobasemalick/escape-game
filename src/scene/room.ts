@@ -5,16 +5,16 @@ import { createBox, createMolding, placeAt, type Profile } from './shapes.ts';
 
 export const ROOM = { width: 7, height: 3.2, depth: 8, wainscot: 0.95 } as const;
 
-export const SMALL_MOLDING: Profile = [[0, 0], [0, 0.014], [0.012, 0.022], [0.024, 0.014], [0.032, 0.004], [0.032, 0]];
-export const LARGE_MOLDING: Profile = [
+const SMALL_MOLDING: Profile = [[0, 0], [0, 0.014], [0.012, 0.022], [0.024, 0.014], [0.032, 0.004], [0.032, 0]];
+const LARGE_MOLDING: Profile = [
   [0, 0], [0, 0.05], [0.018, 0.062], [0.045, 0.062], [0.052, 0.04], [0.075, 0.034], [0.09, 0.018], [0.09, 0],
 ];
-export const THIN_TRIM: Profile = [[0, 0], [0, 0.008], [0.008, 0.008], [0.008, 0]];
-export const PICTURE_FRAME: Profile = [[0, 0], [0, 0.055], [0.014, 0.06], [0.03, 0.05], [0.042, 0.032]];
-export const CORNICE: Profile = [
+const THIN_TRIM: Profile = [[0, 0], [0, 0.008], [0.008, 0.008], [0.008, 0]];
+const PICTURE_FRAME: Profile = [[0, 0], [0, 0.055], [0.014, 0.06], [0.03, 0.05], [0.042, 0.032]];
+const CORNICE: Profile = [
   [0, 0.2], [0.05, 0.19], [0.06, 0.13], [0.12, 0.09], [0.13, 0.05], [0.24, 0.035], [0.24, 0],
 ];
-export const COFFER: Profile = [[0, 0], [0, 0.05], [0.05, 0.08], [0.12, 0.08], [0.17, 0.04], [0.17, 0]];
+const COFFER: Profile = [[0, 0], [0, 0.05], [0.05, 0.08], [0.12, 0.08], [0.17, 0.04], [0.17, 0]];
 
 /** Flat surface. With a tile size in meters, its texture repeats at that scale. */
 export function createSurface(width: number, height: number, material: THREE.Material, tileSize?: number): THREE.Mesh {
@@ -62,6 +62,28 @@ export function createWall(width: number, bays: readonly Bay[], m: Materials): T
   return group;
 }
 
+/** What every place has in common: two side walls, a coffered ceiling and its cornice. */
+export function createSidesAndCeiling(m: Materials): THREE.Group {
+  const group = new THREE.Group();
+  const { width, height, depth } = ROOM;
+  for (const side of [-1, 1]) {
+    const sideWall = createWall(depth, [[-2.6, 2.1], [0, 2.5], [2.6, 2.1]], m);
+    sideWall.rotation.y = (-side * Math.PI) / 2;
+    group.add(placeAt(sideWall, (side * width) / 2, 0, depth / 2));
+  }
+
+  // Coffered ceiling and cornice
+  for (const part of [
+    createSurface(width, depth, m.ceiling),
+    createMolding(width, depth, CORNICE, m.mahogany),
+    createMolding(width - 1.5, depth - 1.5, COFFER, m.mahogany),
+  ]) {
+    part.rotation.x = Math.PI / 2;
+    group.add(placeAt(part, 0, height, depth / 2));
+  }
+  return group;
+}
+
 export function createRoom(m: Materials): THREE.Group {
   const group = new THREE.Group();
   const { width, height, depth } = ROOM;
@@ -81,11 +103,7 @@ export function createRoom(m: Materials): THREE.Group {
 
   // Back wall: window on the left, large picture in the center, cabinet on the right.
   group.add(createWall(width, [[0, 3.1], [2.52, 1.45]], m));
-  for (const side of [-1, 1]) {
-    const sideWall = createWall(depth, [[-2.6, 2.1], [0, 2.5], [2.6, 2.1]], m);
-    sideWall.rotation.y = (-side * Math.PI) / 2;
-    group.add(placeAt(sideWall, (side * width) / 2, 0, depth / 2));
-  }
+  group.add(createSidesAndCeiling(m));
 
   // Fluted pilasters between the bays
   for (const x of [-1.68, 1.68]) {
@@ -105,15 +123,5 @@ export function createRoom(m: Materials): THREE.Group {
   picture.add(placeAt(canvas, 0, 0, 0.03));
   picture.add(createMolding(1.44, 1.44, PICTURE_FRAME, m.brass));
   group.add(placeAt(picture, 0, 1.98, 0.01));
-
-  // Coffered ceiling and cornice
-  for (const part of [
-    createSurface(width, depth, m.ceiling),
-    createMolding(width, depth, CORNICE, m.mahogany),
-    createMolding(width - 1.5, depth - 1.5, COFFER, m.mahogany),
-  ]) {
-    part.rotation.x = Math.PI / 2;
-    group.add(placeAt(part, 0, height, depth / 2));
-  }
   return group;
 }

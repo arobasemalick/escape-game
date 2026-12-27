@@ -38,4 +38,6 @@
 
 /* The 3D stage. Its caption takes the place of the note over the answer button: never both at once. */
 #stage #caption { bottom: 14.5vh; padding: 1.4vh 3vh 0.9vh; font-size: 3.2vh; white-space: nowrap; }
+/* Two keys to hold: their panel is taller than the button. */
+body:has(#together:not([hidden])) #stage #caption { bottom: 24.5vh; }
 body:has(#caption:not(:empty)) #answer p { visibility: hidden; }

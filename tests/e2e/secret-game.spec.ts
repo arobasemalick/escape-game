@@ -2,6 +2,7 @@
 // Anti-spoiler: the clicks happen inside the page, and only booleans and numbers come out of it.
 import { expect, test, type Page } from '@playwright/test';
 import { HOLD_MS } from '../../src/game/hold.ts';
+import type { GameStory } from '../../src/game/story.ts';
 
 /** Clicks what solves a puzzle. Returns the number of clicks that could not be made. */
 const solve = (page: Page, puzzle: number) =>
@@ -29,12 +30,25 @@ const isTogether = (page: Page, puzzle: number) =>
     return WALKTHROUGH[index]?.together ?? false;
   }, puzzle);
 
-const countPuzzles = (page: Page) =>
-  page.evaluate(async () => {
-    const path = '/vault/open/walkthrough.ts';
-    const { WALKTHROUGH } = (await import(path)) as { WALKTHROUGH: unknown[] };
-    return WALKTHROUGH.length;
-  });
+/** Starts the game at the first puzzle of a place. Returns the puzzles of this place that can be played. */
+const startAt = async (page: Page, place: number) => {
+  await page.goto('/game.html?story=secret');
+  await page.waitForSelector('#start');
+  const puzzles = await page.evaluate(async (wanted) => {
+    const [rules, texts, steps] = ['/src/game/campaign.ts', '/vault/open/texts.ts', '/vault/open/walkthrough.ts'];
+    const { save, startCampaign } = (await import(rules)) as typeof import('../../src/game/campaign.ts');
+    const { story } = (await import(texts)) as { story: GameStory };
+    const { WALKTHROUGH } = (await import(steps)) as { WALKTHROUGH: unknown[] };
+    const indexes = story.campaign.flatMap((puzzle, i) => (puzzle.place === wanted && i < WALKTHROUGH.length ? [i] : []));
+    const first = indexes[0];
+    if (first === undefined) return [];
+    const values = story.campaign[first]?.slots.map(({ initial }) => initial) ?? [];
+    localStorage.setItem(`escape-game:${story.id}`, save({ ...startCampaign(story.campaign), puzzle: first, values }));
+    return indexes;
+  }, place);
+  await page.reload();
+  return puzzles;
+};
 
 async function confirm(page: Page, together: boolean) {
   if (!together) {
@@ -52,29 +66,30 @@ const puzzleNumber = (page: Page) => page.evaluate(() => Number(document.body.da
 const failedAttempts = (page: Page) => page.evaluate(() => Number(document.body.dataset.failedAttempts));
 const closeCard = (page: Page) => page.click('#card button', { timeout: 15_000 });
 
-test('every puzzle of the real game can be solved by clicking, and survives a reload', async ({ page }) => {
-  test.setTimeout(120_000);
-  let errors = 0;
-  page.on('pageerror', () => errors++);
-  await page.goto('/game.html?story=secret');
-  await page.click('#start');
-  const count = await countPuzzles(page);
-  expect(count).toBeGreaterThan(0);
-  for (let puzzle = 0; puzzle < count; puzzle++) {
-    // The card of a place, when the players enter it.
-    if (await page.locator('#card').isVisible()) await closeCard(page);
-    expect(await puzzleNumber(page)).toBe(puzzle + 1);
-    expect(await solve(page, puzzle)).toBe(0);
-    // The answer is still there after a reload.
-    await page.reload();
+// One test per place, so that they run at the same time.
+for (const place of [1, 2]) {
+  test(`place ${place}: every puzzle can be solved by clicking, and survives a reload`, async ({ page }) => {
+    test.setTimeout(90_000);
+    let errors = 0;
+    page.on('pageerror', () => errors++);
+    const puzzles = await startAt(page, place);
+    expect(puzzles.length).toBeGreaterThan(0);
     await page.click('#resume');
-    await confirm(page, await isTogether(page, puzzle));
-    await closeCard(page);
-    expect(await puzzleNumber(page)).toBe(puzzle + 2);
-    expect(await failedAttempts(page)).toBe(0);
-  }
-  expect(errors).toBe(0);
-});
+    for (const puzzle of puzzles) {
+      if (await page.locator('#card').isVisible()) await closeCard(page);
+      expect(await puzzleNumber(page)).toBe(puzzle + 1);
+      expect(await solve(page, puzzle)).toBe(0);
+      // The answer is still there after a reload.
+      await page.reload();
+      await page.click('#resume');
+      await confirm(page, await isTogether(page, puzzle));
+      await closeCard(page);
+      expect(await puzzleNumber(page)).toBe(puzzle + 2);
+      expect(await failedAttempts(page)).toBe(0);
+    }
+    expect(errors).toBe(0);
+  });
+}
 
 test('a wrong answer opens nothing', async ({ page }) => {
   await page.goto('/game.html?story=secret');

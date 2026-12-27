@@ -63,12 +63,14 @@ export function sceneStage(campaign: Campaign, places: Partial<Record<PlaceNumbe
       current = { number, place, rig };
     }
 
-    const goHome = () => {
-      if (current && isActive && !isMoving) go(current.place.home);
+    const goBack = () => {
+      if (!current || !isActive || isMoving) return;
+      const { place, rig } = current;
+      go(place.views[rig.view]?.parent ?? place.home);
     };
-    back.addEventListener('click', goHome);
+    back.addEventListener('click', goBack);
     window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') goHome();
+      if (event.key === 'Escape') goBack();
     });
     window.addEventListener('resize', () => {
       if (!current) return;

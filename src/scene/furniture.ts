@@ -9,18 +9,18 @@ export function createRing(radius: number, thickness: number, material: THREE.Ma
 }
 
 /** Shell armchair: velvet rolls arranged in an arc. */
-export function createArmchair(m: Materials): THREE.Group {
+export function createArmchair(m: Materials, velvet: THREE.Material = m.mustardVelvet): THREE.Group {
   const group = new THREE.Group();
   group.add(createTurned([[0, 0], [0.4, 0], [0.4, 0.07], [0, 0.07]], m.brass));
-  group.add(placeAt(createCushion(0.94, 0.4, 0.9, 0.42, m.mustardVelvet), 0, 0.25, 0.02));
-  group.add(placeAt(createCushion(0.74, 0.2, 0.78, 0.5, m.mustardVelvet), 0, 0.46, 0.1));
+  group.add(placeAt(createCushion(0.94, 0.4, 0.9, 0.42, velvet), 0, 0.25, 0.02));
+  group.add(placeAt(createCushion(0.74, 0.2, 0.78, 0.5, velvet), 0, 0.46, 0.1));
   const rolls = 9;
   for (let i = 0; i < rolls; i++) {
     const t = (i / (rolls - 1)) * 2 - 1;
     const angle = t * 1.95;
     // The back is tall in the middle and slopes down to the arms.
     const height = 0.42 + 0.34 * Math.cos(t * 1.5) ** 0.8;
-    const roll = createCushion(0.25, height, 0.2, 0.62, m.mustardVelvet);
+    const roll = createCushion(0.25, height, 0.2, 0.62, velvet);
     roll.rotation.order = 'YXZ';
     roll.rotation.y = -angle;
     roll.rotation.x = -0.12;
