@@ -30,7 +30,7 @@ Branche `story-and-puzzles`.
 À détailler après l'étape 2 : trois lieux en 3D, indices, sauvegarde, passage de la souris, puis testeurs à l'aveugle.
 
 ## Prochaine action
-Détailler l'étape 3, en particulier qui code les lieux et les énigmes sans que l'utilisateur en voie le contenu.
+Découper l'étape 3 en jalons. Les lieux et les énigmes sont codés et validés dans la session secrète ; l'utilisateur ne lit que des bilans sans contenu.
 
 ## Décisions
 | Décision | Raison |
@@ -63,7 +63,9 @@ Détailler l'étape 3, en particulier qui code les lieux et les énigmes sans qu
 | Encodage simple (gzip et base64), sans mot de passe | Il évite de lire par accident ; il ne protège pas |
 | `vault/open/` n'existe que pendant la session séparée | Ni commité, ni analysé par le lint : ses erreurs citeraient le contenu |
 | Énigmes testées en texte avant la 3D | Corriger un texte coûte moins cher qu'une scène |
-| Une réponse ne tombe jamais au bord de ce qu'un joueur seul peut calculer | Un testeur seul a gagné ainsi au premier tour |
+| Un joueur seul ne doit pas gagner en devinant une régularité | Vérifié par des testeurs avec un seul carnet |
+| À l'étape 3, la session secrète valide l'aspect des lieux avec des testeurs Codex | Des captures dévoileraient une partie du jeu à l'utilisateur |
+| `README.md` en anglais, les autres documents en français | Vitrine du dépôt public ; les autres servent au travail |
 | Performances : rien au-dessus de 30 images/s | Mesuré vers 52 ; le jeu se jouera dans Brave |
 
 ## À surveiller
