@@ -23,6 +23,7 @@ export function createHud(root: HTMLElement, actions: { readonly onStart: () => 
         <button id="start" type="button">${MESSAGES.welcome.start}</button>
       </div>
     </section>
+    <p id="objective" hidden>${MESSAGES.objective}</p>
     <section id="hold" hidden>
       ${keyBadge(1)}
       <div class="gauge"></div>
@@ -42,6 +43,7 @@ export function createHud(root: HTMLElement, actions: { readonly onStart: () => 
     return element;
   };
   const [welcome, hold, ending] = [find('#welcome'), find('#hold'), find('#ending')];
+  const objective = find('#objective');
   const [gauge, message] = [find('.gauge'), find('#hold p')];
   const badges = { 1: find('[data-player="1"]'), 2: find('[data-player="2"]') };
   const start = find<HTMLButtonElement>('#start');
@@ -55,6 +57,9 @@ export function createHud(root: HTMLElement, actions: { readonly onStart: () => 
     showWelcome() {
       welcome.hidden = false;
       start.focus();
+    },
+    showObjective(visible: boolean) {
+      objective.hidden = !visible;
     },
     showHold(visible: boolean) {
       hold.hidden = !visible;

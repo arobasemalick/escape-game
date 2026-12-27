@@ -82,6 +82,7 @@ function dispatch(action: GameAction) {
 
 function win() {
   hideControls();
+  hud.showObjective(false);
   cabinet.open();
   sound.play('open');
 }
@@ -144,6 +145,7 @@ const hud = createHud(find('#hud'), {
   onStart: () => {
     sound.start();
     soundButton.hidden = false;
+    hud.showObjective(true);
     showControls();
   },
   // Starting from a fresh page is the surest way to reset everything.

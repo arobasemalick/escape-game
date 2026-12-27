@@ -50,6 +50,12 @@ button.hotspot { cursor: pointer; }
 #ending h1 { font-size: 6vh; }
 #hud .credit { margin: 1.8vh 0 0; font-size: 3vh; color: #cdbd9c; }
 
+/* Stays on screen from the welcome to the win, camera moves included. */
+#hud #objective {
+  position: fixed; top: 3vh; left: 50%; transform: translateX(-50%); margin: 0; padding: 1.4vh 3.5vh 0.9vh;
+  width: max-content; max-width: 150vh; text-align: center; background: #0a2a22e6; border: 0.2vh solid #c79a58; pointer-events: none;
+}
+
 /* Held keys: one badge per player, and a gauge that fills while both are held. */
 #hold {
   position: fixed; bottom: 4vh; left: 50%; transform: translateX(-50%); display: grid; width: 100vh;

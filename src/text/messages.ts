@@ -19,12 +19,15 @@ export const MESSAGES = {
   welcome: {
     title: 'Le fumoir',
     texts: [
-      'Monsieur a fermé son cabinet à liqueurs. Monsieur a sans doute ses raisons.',
+      'Monsieur a verrouillé son cabinet à liqueurs, et gardé la combinaison pour lui.',
+      'Votre objectif : l’ouvrir. Il faut le bon signe sur chacun de ses cinq cadrans.',
       'Chacun son carnet : on ne le montre pas, on le décrit à voix haute.',
       'Aucun chronomètre. Cliquez sur ce qui vous intrigue.',
     ],
     start: 'Entrer',
   },
+  /** What to achieve, never how. Always on screen during the game. */
+  objective: 'Objectif : ouvrir le cabinet à liqueurs. Trouvez le bon signe pour chaque cadran.',
   hold: {
     ready: 'Vos signes sont prêts ? Tenez chacun votre touche, ensemble.',
     waitingFor: (player: Player) => `Joueur ${player}, tenez aussi la touche ${KEYS[player]}.`,

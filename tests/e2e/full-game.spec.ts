@@ -69,6 +69,26 @@ test('the example game can be won from start to finish, then played again', asyn
   expect(await isOpen(page)).toBe(false);
 });
 
+test('the objective stays on screen in every view until the win', async ({ page }) => {
+  const objective = page.locator('#objective');
+  await page.goto('/');
+  expect(await objective.isVisible()).toBe(false);
+  await page.click('#start');
+  expect(await objective.isVisible()).toBe(true);
+  await page.click('.hotspot >> nth=0');
+  // During the camera move too.
+  expect(await objective.isVisible()).toBe(true);
+  await page.waitForSelector('#back:visible');
+  expect(await objective.isVisible()).toBe(true);
+  await page.click('#back');
+  await goToCabinet(page);
+  expect(await objective.isVisible()).toBe(true);
+  await solve(page, EXAMPLE_GAME);
+  await holdBoth(page);
+  await page.waitForSelector('#ending:visible');
+  expect(await objective.isVisible()).toBe(false);
+});
+
 test('winning opens the cabinet with any other content', async ({ page }) => {
   const sameSolution = solutionOf(OTHER_GAME).every((symbol, i) => symbol === solutionOf(EXAMPLE_GAME)[i]);
   expect(sameSolution).toBe(false);
