@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { CHROMIUM } from './scripts/chromium.ts';
 
 // Anti-spoiler: a failing test must not leave anything that shows the game.
 // This variable turns off the description of the page that Playwright writes after a failure.
@@ -21,9 +22,8 @@ export default defineConfig({
     screenshot: 'off',
     video: 'off',
     trace: 'off',
-    // Same options as in scripts/screenshots.ts: the graphics card computes the image.
-    channel: 'chromium',
-    launchOptions: { args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan'] },
+    channel: CHROMIUM.channel,
+    launchOptions: { args: CHROMIUM.args },
   },
   webServer: { command: `npx vite --mode e2e --port ${PORT} --strictPort`, url: `http://localhost:${PORT}` },
 });

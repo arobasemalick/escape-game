@@ -75,6 +75,7 @@ function dispatch(action: GameAction) {
     justFailed = true;
     sound.play('refuse');
   }
+  reportProgress();
   hud.update(state, justFailed);
   // A win opens the cabinet whatever the content is.
   if (state.phase === 'open' && previous.phase !== 'open') win();
@@ -181,6 +182,12 @@ function showControls() {
   hud.showHold(rig.view === 'cabinet');
 }
 
+/** Lets the blind testers' referee follow the game without knowing the puzzle. */
+function reportProgress() {
+  document.body.dataset.won = String(state.phase === 'open');
+  document.body.dataset.failedAttempts = String(state.failedAttempts);
+}
+
 /** Lets tests check the doors without taking a picture. */
 function reportDoors() {
   document.body.dataset.cabinet = cabinet.isOpen ? 'open' : 'closed';
@@ -209,6 +216,7 @@ if (options.has('still')) {
   document.body.dataset.ready = 'true';
 } else {
   reportDoors();
+  reportProgress();
   hud.showWelcome();
   backButton.addEventListener('click', () => goTo('room'));
   window.addEventListener('keydown', (event) => {

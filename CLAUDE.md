@@ -9,6 +9,9 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - `npm run screenshots` : captures dans `screenshots/`
 - `npm run notebooks` : carnets PDF dans `notebooks/`
 
+- `npm run playtest -- proof` : preuve que les testeurs Codex ne lisent pas le projet (`npm run dev` doit tourner)
+- `npm run playtest -- control pause duo solo-butler solo-glassmaker` : parties à l'aveugle avec une seule connexion, bilans dans `playtests/`
+
 ## Règles de travail
 - Tout le code est en anglais : fichiers, identifiants, commentaires, scripts, tests, commits. Le français est réservé aux textes des joueurs, aux documents et aux échanges.
 - Logique de l'énigme : tests d'abord.
@@ -27,4 +30,6 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - **Lumières** : les créer toutes au départ, éteintes si besoin. En ajouter une en cours de jeu fige l'image.
 - **Images** : toujours regarder les captures. Lint et tests ne voient pas un objet mal placé.
 - **Nommage des tests** : Vitest lance `tests/**/*.test.ts`. Nommer ceux de Playwright `*.spec.ts`.
+- **Codex cache des outils** : terminal désactivé, il garde un `exec` JavaScript, déclaré dans `input` et non dans `tools`. Il ne démarre pas, car `codex-code-mode-host` n'est pas dans la boîte. À revérifier avec `proof` après une mise à jour de Codex.
+- **`playtests/*-spoilers.json`** : les échanges bruts contiennent la solution. Ne pas les ouvrir ni les citer pour une vraie énigme.
 - **`.idea/` et `references/`** : ne pas les commiter.

@@ -2,16 +2,13 @@
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
+import { CHROMIUM } from './chromium.ts';
 
 const PORT = 5199;
 const server = await createServer({ server: { port: PORT, strictPort: true }, logLevel: 'error' });
 await server.listen();
 await mkdir('screenshots', { recursive: true });
-const browser = await chromium.launch({
-  // Full Chromium with Vulkan: otherwise the processor computes the image, which is far slower.
-  channel: 'chromium',
-  args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=vulkan', '--enable-features=Vulkan'],
-});
+const browser = await chromium.launch(CHROMIUM);
 try {
   await Promise.all(
     [

@@ -159,9 +159,9 @@ vite.config.ts.timestamp-*
 # Style references: unknown rights, do not publish
 references/
 
-# Generated files: PDF notebooks and trial game (hidden content)
+# Generated files: PDF notebooks, and reports of the blind testers (they can hold solutions)
 notebooks/
-public/trial.dat
+playtests/
 
 # Playwright
 test-results/

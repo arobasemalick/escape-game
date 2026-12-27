@@ -10,12 +10,18 @@ Le cahier des charges est dans `SPEC.md`. Ici : où on en est, et pourquoi.
   - [x] Partie A : contenu du jeu affiché en 3D, cabinet creux avec portes, cadrans, trois vues, caméra, clics → *arrêt : essai des cadrans, des clics et de la caméra*
   - [x] Partie B : touches S et L, textes, ouverture et fin, son, test Playwright → *arrêt : essai de la version connue*
 - [ ] **4. Testeurs à l'aveugle** : des agents Codex jouent l'énigme d'exemple, sans accès au dépôt ni au code servi par le navigateur
-  - [ ] Deux agents, un carnet chacun, qui se parlent ; un seul pilote le jeu → ils doivent réussir
-  - [ ] Un agent seul, un seul carnet, essais limités → il doit échouer
-  - [ ] Bilan sans solution : réussite, durée, blocages, ambiguïtés → *arrêt : lecture du bilan*
+  - [x] Exemple mélangé, avec un test qui refuse un ordre devinable
+  - [x] Arbitre (`scripts/playtest/`), testé avec de faux joueurs
+  - [x] Preuve anti-triche avec un vrai agent : rien obtenu, ses outils ne démarrent pas → *arrêt*
+  - [ ] Témoin : un agent, les deux carnets → il doit réussir → *arrêt : quota consommé*
+  - [ ] Duo : un carnet chacun, un seul pilote → il doit réussir
+  - [ ] Seul, un seul carnet, deux parties → il doit échouer
+  - [ ] Bilan sans solution : réussite, durée, et problèmes séparés entre énigme, interface et agent → *arrêt : lecture du bilan*
+
+Si le témoin ou le duo échoue : arrêt et lecture du bilan.
 
 ## Prochaine action
-Valider le plan du jalon 4 avant de le coder.
+Lancer le témoin (`npm run playtest -- control`), puis donner le quota consommé avant de continuer.
 
 ## Décisions
 | Décision | Raison |
@@ -38,6 +44,12 @@ Valider le plan du jalon 4 avant de le coder.
 | Ni variante cachée ni essai à deux pour l'exemple | Des agents testeurs à l'aveugle les remplacent (jalon 4) |
 | Objectif affiché en permanence en haut de l'écran | On doit savoir quoi obtenir sans ouvrir un carnet |
 | Son : *Gnossienne nº 1* de Satie par La Pianista ; pluie et effets synthétisés | Œuvre du domaine public, interprétation sous CC BY-SA 3.0 : auteur cité à l'écran de fin et dans `CREDITS.md` |
+| Un arbitre est seul à ouvrir le navigateur | Les testeurs ne reçoivent que des images et des messages : rien à fouiller |
+| Codex enfermé avec `bwrap`, connexion à part dans `XDG_RUNTIME_DIR` | Aucun fichier de l'ordinateur visible ; dossier privé, en mémoire, effacé même après un plantage |
+| L'arbitre ignore l'énigme et Codex | Réutilisable à l'étape 3 : la page indique seulement `data-won` et `data-failed-attempts` |
+| Un outil bloqué est noté ; seul un outil qui répond annule la partie | Codex essaie parfois ses outils par habitude, sans rien obtenir |
+| Une seule connexion Codex par série, avec une pause entre les parties | Effacée à la fin de la série ou à l'arrêt du programme |
+| Mêmes limites pour toutes les parties : 10 refus, 60 tours | L'échec d'un agent seul vient alors du carnet manquant |
 | Performances : rien au-dessus de 30 images/s | Mesuré vers 52 ; le jeu se jouera dans Brave |
 
 ## À surveiller
@@ -46,6 +58,7 @@ Valider le plan du jalon 4 avant de le coder.
 - **Signes sans nom à l'écran** : chacun doit être reconnaissable seul. Couleur de la liqueur écrite au survol.
 - **Fauteuil** : il ne doit masquer aucun objet cliquable.
 - **Contenu secret (étape 3)** : un `expect` qui échoue affiche les valeurs comparées. Ne tester que des booléens ou des nombres.
+- **Touches des testeurs** : le pilote tient S et L à la fois. La coordination à deux n'est pas testée par les agents.
 - **Volumes** : réglés par la mesure, à valider à l'oreille. Réglages dans `LEVELS` (`src/audio/sound.ts`).
 - **Une seule musique** : 3 min 38 en boucle, trop court pour une partie de 45 à 60 minutes.
 - **Passage de la souris** : impossible à valider avec une seule pièce.
