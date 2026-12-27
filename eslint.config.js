@@ -3,7 +3,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist/', 'node_modules/', 'screenshots/', 'notebooks/', 'test-results/', 'playwright-report/']),
+  globalIgnores(['dist/', 'node_modules/', 'screenshots/', 'notebooks/', 'test-results/', 'playwright-report/', 'vault/']),
   js.configs.recommended,
   // Rules that rely on types: they catch a forgotten promise, for example.
   tseslint.configs.recommendedTypeChecked,

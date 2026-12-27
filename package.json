@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshots.ts",
     "notebooks": "node scripts/notebooks.ts",
-    "playtest": "node scripts/playtest.ts"
+    "playtest": "node scripts/playtest.ts",
+    "playtest:text": "node scripts/playtest-text.ts",
+    "vault": "node scripts/vault.ts"
   },
   "dependencies": {
     "three": "^0.188.0"

@@ -49,11 +49,11 @@ const sunburst = `<svg class="sunburst" viewBox="-100 -100 200 100">${Array.from
   return `<path d="M${point(angle - half, near)}L${point(angle - half, far)}L${point(angle + half, far)}L${point(angle + half, near)}Z"/>`;
 }).join('')}<path d="M-16 0a16 16 0 0 1 32 0Z"/></svg>`;
 
-const cover = (player: Player) => `
+const cover = (player: Player, title: string) => `
   <section class="cover">
     ${sunburst}
     <p class="player">Joueur ${player}</p>
-    <h1>${NOTEBOOK_TITLES[player]}</h1>
+    <h1>${title}</h1>
     <p class="warning">Pour vos yeux seulement</p>
   </section>`;
 
@@ -115,13 +115,18 @@ function glassmakerPages(content: GameContent): string {
 }
 
 export function notebookHtml(content: GameContent, player: Player, fontCss = ''): string {
+  const pages = instructions + (player === 1 ? butlerPages(content) : glassmakerPages(content));
+  return notebookDocument(player, NOTEBOOK_TITLES[player], pages, fontCss);
+}
+
+/** The frame shared by all notebooks: cover, page size and style. Each page is a <section>. */
+export function notebookDocument(player: Player, title: string, pages: string, css: string): string {
   return `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>${NOTEBOOK_TITLES[player]}</title>
+<title>${title}</title>
 <style>
-${fontCss}
 @page { size: ${PAGE.widthMm}mm ${PAGE.heightMm}mm; margin: 0; }
 * { box-sizing: border-box; margin: 0; }
 body { font: 19px/1.45 'Josefin Sans', sans-serif; color: #f3e6cb; background: #0a2a22; }
@@ -153,8 +158,9 @@ li::before { content: counter(rank); font: 26px 'Limelight', serif; color: #e3b9
 .sunburst { position: absolute; left: 10mm; top: 38mm; width: 70mm; height: 35mm; fill: #c79a58; }
 .player { font-size: 24px; font-weight: 600; margin-bottom: 3mm; }
 .warning { margin-top: 9mm; color: #cdbd9c; }
+${css}
 </style>
 </head>
-<body>${cover(player)}${instructions}${player === 1 ? butlerPages(content) : glassmakerPages(content)}</body>
+<body>${cover(player, title)}${pages}</body>
 </html>`;
 }

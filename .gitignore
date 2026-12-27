@@ -167,3 +167,6 @@ playtests/
 test-results/
 playwright-report/
 screenshots/
+
+# Secret content in readable form: only while working on it
+vault/open/
