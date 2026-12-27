@@ -1,4 +1,5 @@
-// What the players act on. Each place will bring its own stage, in 3D. The screens around it do not change.
+// What the players act on. The demonstration has a flat one, the real game draws its places in 3D.
+// The screens around it do not change.
 import type { CampaignAction, CampaignState } from '../game/campaign.ts';
 
 export interface Stage {
@@ -6,6 +7,8 @@ export interface Stage {
   show(state: CampaignState): void;
   /** False while a panel covers the game: nothing must react. */
   setActive(isActive: boolean): void;
+  /** Shows what the solved puzzle opens. The story waits until it is over. */
+  celebrate(state: CampaignState): Promise<void>;
 }
 
-export type CreateStage = (root: HTMLElement, dispatch: (action: CampaignAction) => void) => Stage;
+export type CreateStage = (root: HTMLElement, dispatch: (action: CampaignAction) => void) => Promise<Stage>;

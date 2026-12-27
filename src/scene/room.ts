@@ -3,21 +3,21 @@ import * as THREE from 'three';
 import type { Materials } from './materials.ts';
 import { createBox, createMolding, placeAt, type Profile } from './shapes.ts';
 
-const ROOM = { width: 7, height: 3.2, depth: 8, wainscot: 0.95 } as const;
+export const ROOM = { width: 7, height: 3.2, depth: 8, wainscot: 0.95 } as const;
 
-const SMALL_MOLDING: Profile = [[0, 0], [0, 0.014], [0.012, 0.022], [0.024, 0.014], [0.032, 0.004], [0.032, 0]];
-const LARGE_MOLDING: Profile = [
+export const SMALL_MOLDING: Profile = [[0, 0], [0, 0.014], [0.012, 0.022], [0.024, 0.014], [0.032, 0.004], [0.032, 0]];
+export const LARGE_MOLDING: Profile = [
   [0, 0], [0, 0.05], [0.018, 0.062], [0.045, 0.062], [0.052, 0.04], [0.075, 0.034], [0.09, 0.018], [0.09, 0],
 ];
-const THIN_TRIM: Profile = [[0, 0], [0, 0.008], [0.008, 0.008], [0.008, 0]];
-const PICTURE_FRAME: Profile = [[0, 0], [0, 0.055], [0.014, 0.06], [0.03, 0.05], [0.042, 0.032]];
-const CORNICE: Profile = [
+export const THIN_TRIM: Profile = [[0, 0], [0, 0.008], [0.008, 0.008], [0.008, 0]];
+export const PICTURE_FRAME: Profile = [[0, 0], [0, 0.055], [0.014, 0.06], [0.03, 0.05], [0.042, 0.032]];
+export const CORNICE: Profile = [
   [0, 0.2], [0.05, 0.19], [0.06, 0.13], [0.12, 0.09], [0.13, 0.05], [0.24, 0.035], [0.24, 0],
 ];
-const COFFER: Profile = [[0, 0], [0, 0.05], [0.05, 0.08], [0.12, 0.08], [0.17, 0.04], [0.17, 0]];
+export const COFFER: Profile = [[0, 0], [0, 0.05], [0.05, 0.08], [0.12, 0.08], [0.17, 0.04], [0.17, 0]];
 
 /** Flat surface. With a tile size in meters, its texture repeats at that scale. */
-function createSurface(width: number, height: number, material: THREE.Material, tileSize?: number): THREE.Mesh {
+export function createSurface(width: number, height: number, material: THREE.Material, tileSize?: number): THREE.Mesh {
   const geometry = new THREE.PlaneGeometry(width, height);
   if (tileSize) {
     const uvs = geometry.getAttribute('uv');
@@ -33,7 +33,7 @@ function createSurface(width: number, height: number, material: THREE.Material, 
 type Bay = readonly [x: number, width: number];
 
 /** A wall: paneled wainscot, chair rail, then green bays framed in mahogany. */
-function createWall(width: number, bays: readonly Bay[], m: Materials): THREE.Group {
+export function createWall(width: number, bays: readonly Bay[], m: Materials): THREE.Group {
   const group = new THREE.Group();
   const { height, wainscot } = ROOM;
   group.add(placeAt(createSurface(width, height, m.mahogany), 0, height / 2, 0));

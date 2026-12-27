@@ -6,7 +6,7 @@ import type { CreateStage } from './stage.ts';
 export const createDemoStage: CreateStage = (root, dispatch) => {
   root.style.backgroundImage = `url(${backdrop})`;
   root.className = 'demo';
-  return {
+  return Promise.resolve({
     show({ puzzle, values }) {
       const slots = DEMO_STORY.campaign[puzzle]?.slots ?? [];
       root.replaceChildren(...slots.map(({ options }, slot) => {
@@ -26,5 +26,6 @@ export const createDemoStage: CreateStage = (root, dispatch) => {
     setActive(isActive) {
       root.inert = !isActive;
     },
-  };
+    celebrate: () => Promise.resolve(),
+  });
 };

@@ -3,13 +3,17 @@ import { createSound } from './audio/sound.ts';
 import {
   changesHands, hintsShown, mouseHolder, restore, save, startCampaign, stepCampaign, type CampaignAction, type CampaignState,
 } from './game/campaign.ts';
-import { DEMO_STORY } from './game/demo.ts';
 import { SCREENS } from './text/screens.ts';
-import { createDemoStage } from './ui/demo-stage.ts';
 import { createHoldKeys } from './ui/hold-keys.ts';
 import { createScreens, type AnswerStatus } from './ui/screens.ts';
 
-const story = DEMO_STORY;
+/**
+ * "?story=secret" plays the real game. Until it is finished, the page shows the demonstration,
+ * so that nobody sees the secret content by accident. Only the chosen one is loaded.
+ */
+const { story, createStage } = new URLSearchParams(location.search).get('story') === 'secret'
+  ? await import('virtual:secret-game')
+  : await import('./game-demo.ts');
 const { campaign } = story;
 const SAVE_KEY = `escape-game:${story.id}`;
 
@@ -27,7 +31,7 @@ let state: CampaignState = canResume ? saved : startCampaign(campaign);
 let status: AnswerStatus = 'ready';
 
 const sound = createSound();
-const stage = createDemoStage(find('#stage'), dispatch);
+const stage = await createStage(find('#stage'), dispatch);
 const screens = createScreens(find('#hud'), {
   onStart() {
     state = startCampaign(campaign);
@@ -71,7 +75,12 @@ function dispatch(action: CampaignAction) {
   }
   localStorage.setItem(SAVE_KEY, save(state));
   if (state.phase !== previous.phase || state.puzzle !== previous.puzzle) {
-    if (state.phase === 'solved') sound.play('open');
+    if (state.phase === 'solved') {
+      sound.play('open');
+      refresh();
+      void stage.celebrate(state).then(showPhase);
+      return;
+    }
     if (state.phase === 'playing' && changesHands(campaign, state)) enterPlace();
     else showPhase();
   } else refresh();

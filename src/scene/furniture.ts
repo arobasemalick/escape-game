@@ -4,7 +4,7 @@ import { createGlass, createLiqueur, type Materials } from './materials.ts';
 import { seededRandom } from './patterns.ts';
 import { createBox, createCushion, createSolid, createTurned, placeAt } from './shapes.ts';
 
-function createRing(radius: number, thickness: number, material: THREE.Material, segments = 64): THREE.Mesh {
+export function createRing(radius: number, thickness: number, material: THREE.Material, segments = 64): THREE.Mesh {
   return createSolid(new THREE.TorusGeometry(radius, thickness, 8, segments), material);
 }
 

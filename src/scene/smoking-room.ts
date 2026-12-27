@@ -11,27 +11,22 @@ import {
   createTableLamp,
 } from './furniture.ts';
 import { createCabinet } from './cabinet.ts';
+import { createBulb } from './lights.ts';
 import { createMaterials } from './materials.ts';
 import { createRoom } from './room.ts';
 import { placeAt } from './shapes.ts';
+import type { View } from './views.ts';
 import { createWindow } from './window.ts';
 
-const WARM_LIGHT = '#ffc88f';
+export type ViewName = 'room' | 'decanters' | 'cabinet';
 
-/** Light bulb: shines in every direction. The shade's shadow is what shapes the cones of light. */
-function createBulb(intensity: number, range: number, castShadow: boolean): THREE.PointLight {
-  const light = new THREE.PointLight(WARM_LIGHT, intensity, range, 2);
-  if (castShadow) {
-    light.castShadow = true;
-    light.shadow.mapSize.set(512, 512);
-    light.shadow.camera.near = 0.03;
-    light.shadow.camera.far = range;
-    light.shadow.bias = -0.002;
-    light.shadow.normalBias = 0.025;
-    light.shadow.radius = 4;
-  }
-  return light;
-}
+export const VIEWS: Record<ViewName, View> = {
+  room: { position: [0.3, 1.5, 7.5], target: [0, 1.4, 0], fov: 30 },
+  decanters: { position: [0.55, 1.42, 2.5], target: [0.12, 1.2, 0.2], fov: 38 },
+  cabinet: { position: [2.3, 1.22, 2.55], target: [2.5, 0.83, 0.5], fov: 35 },
+};
+
+export const isViewName = (name: string | null): name is ViewName => name !== null && Object.hasOwn(VIEWS, name);
 
 export function createSmokingRoom(content: GameContent, dials: readonly DialSymbol[]) {
   const scene = new THREE.Scene();

@@ -4,7 +4,7 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 
 ## Commandes
 - `npm run dev` : jeu sur http://localhost:5173 (`?view=decanters` : carafes, `?view=cabinet` : cabinet, `?perf` : images/s, `?still` : image fixe)
-- Jeu complet : http://localhost:5173/game.html (contenu de démonstration pour l'instant)
+- Écrans du jeu : http://localhost:5173/game.html (démonstration). Le vrai jeu demande `?story=secret` : réservé à la session séparée tant qu'il n'est pas fini.
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run test:e2e` : parties complètes dans un vrai navigateur (peut tourner à côté de `npm run dev`)
 - `npm run screenshots` : captures dans `screenshots/`
@@ -44,4 +44,5 @@ L'utilisateur va jouer : il ne doit connaître ni les énigmes, ni les solutions
 - **Images** : toujours regarder les captures. Lint et tests ne voient pas un objet mal placé.
 - **Nommage des tests** : Vitest lance `tests/**/*.test.ts`. Nommer ceux de Playwright `*.spec.ts`.
 - **Codex cache des outils** : terminal désactivé, il garde un `exec` JavaScript, déclaré dans `input` et non dans `tools`. Il ne démarre pas, car `codex-code-mode-host` n'est pas dans la boîte. À revérifier avec `proof` après une mise à jour de Codex.
+- **Fichiers secrets dans Vite** : `scripts/vault-plugin.ts` les décode en mémoire. Vérifier les tests coffre fermé : ouvert, le jeu lit `vault/open/`.
 - **`.idea/` et `references/`** : ne pas les commiter.

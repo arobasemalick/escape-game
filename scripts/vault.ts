@@ -12,7 +12,7 @@ import type { Puzzle, Slot as GameSlot } from '../src/game/campaign.ts';
 import type { Player } from '../src/game/hold.ts';
 
 const VAULT = join(import.meta.dirname, '../vault');
-const OPEN = join(VAULT, 'open');
+export const OPEN = join(VAULT, 'open');
 
 export interface Slot extends GameSlot {
   readonly label: string;
@@ -44,11 +44,17 @@ export interface Vault {
   readonly notebookCss: string;
 }
 
+const decode = async (file: string) => gunzipSync(Buffer.from(await readFile(join(VAULT, `${file}.enc`), 'utf8'), 'base64'));
+
+/** One file of the vault. The readable version is used while the vault is open. */
+export const readSecretFile = async (file: string) =>
+  (await readFile(join(OPEN, file)).catch(() => decode(file))).toString('utf8');
+
 async function decodeTo(folder: string) {
   await mkdir(folder, { recursive: true });
-  for (const file of (await readdir(VAULT)).filter((name) => name.endsWith('.enc'))) {
-    const content = gunzipSync(Buffer.from(await readFile(join(VAULT, file), 'utf8'), 'base64'));
-    await writeFile(join(folder, file.slice(0, -'.enc'.length)), content);
+  for (const name of (await readdir(VAULT)).filter((name) => name.endsWith('.enc'))) {
+    const file = name.slice(0, -'.enc'.length);
+    await writeFile(join(folder, file), await decode(file));
   }
 }
 

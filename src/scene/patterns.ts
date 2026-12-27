@@ -1,7 +1,7 @@
 // Patterns drawn by code in a <canvas>, then used as textures.
 import * as THREE from 'three';
 
-type Draw = (ctx: CanvasRenderingContext2D) => void;
+export type Draw = (ctx: CanvasRenderingContext2D) => void;
 
 /** Seeded randomness: the room looks the same on every load. */
 export function seededRandom(seed: number): () => number {
@@ -14,7 +14,7 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-function createTexture(width: number, height: number, draw: Draw, isColor = true): THREE.CanvasTexture {
+export function createTexture(width: number, height: number, draw: Draw, isColor = true): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;

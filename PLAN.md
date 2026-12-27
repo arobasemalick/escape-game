@@ -29,7 +29,7 @@ Branche `story-and-puzzles`.
 ## Étape 3 : jeu complet
 - [x] **1. Logique du jeu entier** : enchaînement des énigmes, indices, sauvegarde, passage de la souris, sans affichage (`src/game/campaign.ts`). Un test termine les 7 énigmes
 - [x] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. À voir sur `/game.html`, avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
-- [ ] **3. Premier lieu**, en secret → *arrêt : bilan sans contenu*
+- [x] **3. Premier lieu**, en secret : deux énigmes jouables en 3D, un test les résout dans le navigateur, coffre fermé. 60 images/s → *arrêt : bilan sans contenu*
 - [ ] **4. Deuxième lieu**, en secret → *arrêt : bilan sans contenu*
 - [ ] **5. Troisième lieu et fin**, en secret → *arrêt : bilan sans contenu*
 - [ ] **6. Son** : plusieurs musiques libres, bruitages → *arrêt : l'utilisateur valide à l'oreille, hors du jeu*
@@ -38,7 +38,7 @@ Branche `story-and-puzzles`.
 Les jalons 3 à 5 et 7 se font dans la session secrète. Le jalon 7 demande d'abord de masquer les remarques des testeurs dans les bilans.
 
 ## Prochaine action
-L'utilisateur valide les écrans communs sur `/game.html`. Ensuite, jalon 3 : le premier lieu, en secret.
+Jalon 4 : le deuxième lieu, en secret. Il réutilise le socle du jalon 3 : `src/scene/place.ts` (ce que fournit un lieu) et `src/ui/scene-stage.ts` (affichage, caméra, zones cliquables).
 
 ## Décisions
 | Décision | Raison |

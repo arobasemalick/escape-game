@@ -9,7 +9,7 @@
 .veil .panel { width: max-content; max-width: 115vh; box-sizing: border-box; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 3vh; }
 
-#hud #objective { padding-bottom: 1.2vh; }
+#hud #objective { max-width: 118vh; box-sizing: border-box; padding-bottom: 1.2vh; }
 #hud #objective p { margin: 0; }
 #hud #mouse { font-size: 2.8vh; color: #e3b974; }
 
@@ -35,3 +35,7 @@
   background: #0a2a22e6; border: 0.3vh solid #c79a58; cursor: pointer;
 }
 .demo-slot:is(:hover, :focus-visible) { border-color: #ffe3ae; outline: none; }
+
+/* The 3D stage. Its caption takes the place of the note over the answer button: never both at once. */
+#stage #caption { bottom: 14.5vh; padding: 1.4vh 3vh 0.9vh; font-size: 3.2vh; white-space: nowrap; }
+body:has(#caption:not(:empty)) #answer p { visibility: hidden; }

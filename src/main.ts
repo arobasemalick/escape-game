@@ -3,8 +3,9 @@ import { EXAMPLE_GAME } from './game/example.ts';
 import { createSound } from './audio/sound.ts';
 import { GAME } from './game/selected.ts';
 import { createGame, step, type GameAction } from './game/rules.ts';
-import { createSmokingRoom } from './scene/smoking-room.ts';
-import { createCameraRig, isViewName, type ViewName } from './scene/views.ts';
+import { captureReflections, createRenderer, fitToWindow } from './scene/renderer.ts';
+import { VIEWS, createSmokingRoom, isViewName, type ViewName } from './scene/smoking-room.ts';
+import { createCameraRig } from './scene/views.ts';
 import { MESSAGES } from './text/messages.ts';
 import { createHoldKeys } from './ui/hold-keys.ts';
 import { createHud } from './ui/hud.ts';
@@ -23,43 +24,13 @@ let state = createGame(content);
 /** True from a refusal until the players change something. */
 let justFailed = false;
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.toneMapping = THREE.ACESFilmicToneMapping; // fits bright lights into what a screen can show
-renderer.toneMappingExposure = 1.15;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
-
+const renderer = createRenderer(canvas);
 const { scene, decanters, cabinet, animate } = createSmokingRoom(content, state.dials);
 
-// Light panels that exist only while the reflections are captured, as in a photo studio:
-// they draw the highlights on the brass and the lacquer.
-const studioPanels = new THREE.Group();
-for (const [x, width] of [[-2.4, 0.5], [0.4, 0.5], [2.9, 0.4]] as const) {
-  const panel = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, 2.2),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd3a0').multiplyScalar(2.2), side: THREE.DoubleSide }),
-  );
-  panel.position.set(x, 1.8, 7.6);
-  studioPanels.add(panel);
-}
-scene.add(studioPanels);
-
-// Reflections: the room is captured from its center, and every object mirrors that image.
-const reflectionCapture = new THREE.PMREMGenerator(renderer);
-const reflections = reflectionCapture.fromScene(scene, 0.02, 0.05, 20, {
-  size: 256,
-  position: new THREE.Vector3(0, 1.4, 2.4),
-});
-scene.environment = reflections.texture;
-scene.environmentIntensity = 0.55;
-reflectionCapture.dispose();
-scene.remove(studioPanels);
-// Shadows are computed once, then again only while something that casts one is moving.
-renderer.shadowMap.autoUpdate = false;
-renderer.shadowMap.needsUpdate = true;
+captureReflections(renderer, scene);
 
 const requestedView = options.get('view');
-const rig = createCameraRig(isViewName(requestedView) ? requestedView : 'room');
+const rig = createCameraRig(VIEWS, isViewName(requestedView) ? requestedView : 'room');
 const { camera } = rig;
 
 /** The only way to change the game: the rules decide, the scene displays the result. */
@@ -193,14 +164,8 @@ function reportDoors() {
   document.body.dataset.cabinet = cabinet.isOpen ? 'open' : 'closed';
 }
 
-/** Above roughly 2560 × 1440, fewer pixels are computed and the browser scales the image up. */
-const MAX_PIXELS = 2560 * 1440;
 function resize() {
-  const { innerWidth: width, innerHeight: height } = window;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, Math.sqrt(MAX_PIXELS / (width * height))));
-  renderer.setSize(width, height, false);
-  camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+  fitToWindow(renderer, camera);
   hotspots.position(camera);
 }
 window.addEventListener('resize', resize);
