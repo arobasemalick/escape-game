@@ -69,14 +69,16 @@ export async function readVault(): Promise<Vault> {
   }
 }
 
+/** Text that cannot be read by accident. */
+export const encodeText = (text: string | Buffer) => gzipSync(text, { level: 9 }).toString('base64').replace(/.{1,120}/g, '$&\n');
+
 /** Encodes the open files, and removes the encoded files that no longer have a source. */
 async function encode() {
   const files = await readdir(OPEN);
   if (!files.includes('index.ts')) throw new Error('vault/open/ is empty: nothing to close');
   for (const old of (await readdir(VAULT)).filter((name) => name.endsWith('.enc'))) await rm(join(VAULT, old));
   for (const file of files) {
-    const text = gzipSync(await readFile(join(OPEN, file)), { level: 9 }).toString('base64');
-    await writeFile(join(VAULT, `${file}.enc`), `${text.replace(/.{1,120}/g, '$&\n')}`);
+    await writeFile(join(VAULT, `${file}.enc`), encodeText(await readFile(join(OPEN, file))));
   }
 }
 

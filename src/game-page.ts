@@ -84,7 +84,11 @@ function dispatch(action: CampaignAction) {
       sound.play('open');
       if (state.puzzle === campaign.length - 1) sound.setAmbiences(story.ambiences.ending);
       refresh();
-      void stage.celebrate(state).then(showPhase);
+      document.body.dataset.celebrating = 'true';
+      void stage.celebrate(state).then(() => {
+        document.body.dataset.celebrating = 'false';
+        showPhase();
+      });
       return;
     }
     if (state.phase === 'playing' && changesHands(campaign, state)) enterPlace();
@@ -134,6 +138,7 @@ function refresh() {
   screens.showHints(hintsShown(campaign, state));
   // For the tests and the blind testers' referee, who know nothing about the puzzles.
   document.body.dataset.puzzle = String(state.puzzle + 1);
+  document.body.dataset.phase = state.phase;
   document.body.dataset.won = String(state.phase === 'finished');
   document.body.dataset.failedAttempts = String(state.failedAttempts);
 }

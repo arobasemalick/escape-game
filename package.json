@@ -14,6 +14,7 @@
     "notebooks": "node scripts/notebooks.ts",
     "playtest": "node scripts/playtest.ts",
     "playtest:text": "node scripts/playtest-text.ts",
+    "playtest:game": "node scripts/playtest-game.ts",
     "vault": "node scripts/vault.ts"
   },
   "dependencies": {

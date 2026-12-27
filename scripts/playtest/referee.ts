@@ -30,7 +30,15 @@ interface PilotAnswer {
 interface Debrief {
   readonly puzzle: readonly string[];
   readonly interface: readonly string[];
+  readonly look: readonly string[];
   readonly agent: readonly string[];
+}
+
+export interface Turn {
+  readonly turn: number;
+  /** Puzzle on screen when the turn began. Not a number on a page that has only one. */
+  readonly puzzle: number;
+  readonly [detail: string]: unknown;
 }
 
 export interface Outcome {
@@ -42,12 +50,17 @@ export interface Outcome {
   readonly missedClicks: number;
   readonly minutes: number;
   readonly debriefs: readonly Debrief[];
-  readonly transcript: readonly object[];
+  readonly transcript: readonly Turn[];
 }
 
 export interface Limits {
+  /** Refused answers, for each puzzle. */
   readonly attempts: number;
   readonly turns: number;
+  /** The game stops once this puzzle is solved, even if others follow. */
+  readonly lastPuzzle?: number;
+  /** The debrief is encoded, so it may tell everything. */
+  readonly candid?: boolean;
 }
 
 /** Longer than the hold asked by the game (HOLD_MS). */
@@ -56,11 +69,16 @@ const HOLD_FOR = 3000;
 const SETTLE_FOR = 1700;
 
 /** The page reports its progress on <body>, whatever the puzzle is. */
-const progress = (page: Page) =>
-  page.evaluate(() => ({
-    won: document.body.dataset.won === 'true',
+const progress = (page: Page, lastPuzzle = Infinity) =>
+  page.evaluate((last) => ({
+    won: document.body.dataset.won === 'true' || Number(document.body.dataset.puzzle) > last,
     failedAttempts: Number(document.body.dataset.failedAttempts),
-  }));
+    puzzle: Number(document.body.dataset.puzzle),
+    phase: document.body.dataset.phase,
+  }), lastPuzzle);
+
+/** What a solved puzzle opens is shown for a few seconds: nothing can be done meanwhile. */
+const celebrationEnds = (page: Page) => page.waitForFunction(() => document.body.dataset.celebrating !== 'true', undefined, { timeout: 20_000 });
 
 /** Returns the number of clicks that hit nothing. */
 async function act(page: Page, { type, x, y, times }: Action): Promise<number> {
@@ -90,7 +108,7 @@ export async function playGame(page: Page, seats: readonly Seat[], limits: Limit
   const [pilot, ...partners] = seats;
   if (!pilot) throw new Error('A game needs at least one tester');
   const startedAt = Date.now();
-  const transcript: object[] = [];
+  const transcript: Turn[] = [];
   const introduced = new Set<Seat>();
 
   /** The first question to a tester also carries the rules and its notebook. */
@@ -104,18 +122,21 @@ export async function playGame(page: Page, seats: readonly Seat[], limits: Limit
     return seat.tester.ask(text, images, schema);
   }
 
-  let { won, failedAttempts } = await progress(page);
+  let { won, failedAttempts, puzzle, phase } = await progress(page, limits.lastPuzzle);
   let turns = 0;
   let missedClicks = 0;
   let heard = '';
   while (!won && failedAttempts < limits.attempts && turns < limits.turns) {
     turns++;
+    const before = { puzzle, phase };
     const remaining = limits.attempts - failedAttempts;
     const { message, actions } = (await ask(pilot, PROMPTS.turn(turns, remaining, heard), PILOT_SCHEMA)) as PilotAnswer;
     for (const action of actions) {
       missedClicks += await act(page, action);
-      ({ won, failedAttempts } = await progress(page));
-      if (won || failedAttempts >= limits.attempts) break;
+      await celebrationEnds(page);
+      ({ won, failedAttempts, puzzle, phase } = await progress(page, limits.lastPuzzle));
+      // After a success, the next clicks were not meant for what now appears.
+      if (won || failedAttempts >= limits.attempts || !Object.is(puzzle, before.puzzle) || phase !== before.phase) break;
     }
     const replies: string[] = [];
     if (!won) {
@@ -125,13 +146,13 @@ export async function playGame(page: Page, seats: readonly Seat[], limits: Limit
       }
     }
     heard = replies.join('\n');
-    transcript.push({ turn: turns, pilot: message, actions, partners: replies, won, failedAttempts, missedClicks });
+    transcript.push({ turn: turns, puzzle: before.puzzle, pilot: message, actions, partners: replies, won, failedAttempts, missedClicks });
   }
 
   const minutes = (Date.now() - startedAt) / 60_000;
   const debriefs: Debrief[] = [];
   for (const seat of seats) {
-    if (introduced.has(seat)) debriefs.push((await seat.tester.ask(PROMPTS.debrief(won), [], DEBRIEF_SCHEMA)) as Debrief);
+    if (introduced.has(seat)) debriefs.push((await seat.tester.ask(PROMPTS.debrief(won, limits.candid), [], DEBRIEF_SCHEMA)) as Debrief);
   }
   const end = won ? 'won' : failedAttempts >= limits.attempts ? 'too many attempts' : 'too many turns';
   return { won, end, turns, failedAttempts, missedClicks, minutes, debriefs, transcript };

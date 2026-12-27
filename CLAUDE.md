@@ -14,6 +14,7 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - `npm run playtest -- proof` : preuve que les testeurs Codex ne lisent pas le projet (`npm run dev` doit tourner)
 - `npm run playtest -- control pause duo solo-butler solo-glassmaker` : parties à l'aveugle avec une seule connexion, bilans dans `playtests/`
 - `npm run playtest:text` : énigmes secrètes testées par Codex, en texte seul. Une connexion, puis des tours à écrire dans le fichier annoncé. N'affiche que des nombres.
+- `npm run playtest:game` : le vrai jeu en 3D, joué à l'aveugle par Codex. Même principe : une connexion, puis des tours (`duo:2`, `solo:5:1`, `stop`). `-- claude duo:2 solo:5:1` : mêmes parties par Claude, sans connexion à faire. N'affiche que des nombres ; échanges et remarques sont encodés dans `playtests/*.enc`.
 - `npm run vault -- open`, `save`, `close` : contenu secret, réservé à la session séparée. Toujours finir par `close`.
 
 ## Règles de travail
@@ -32,6 +33,7 @@ L'utilisateur va jouer : il ne doit connaître ni les énigmes, ni les solutions
 - Hors de la session séparée, ne pas ouvrir ni décoder ce dossier. Si un contenu apparaît par accident, ne pas le répéter.
 - Tests : ni capture, ni vidéo, ni trace, ni relevé de page, même en cas d'échec. Seulement des booléens ou des nombres dans `expect`.
 - Les images du cabinet ouvert sont réservées à `EXAMPLE_GAME`.
+- `playtests/**/*.enc` : parties du vrai jeu, à ne décoder que dans la session séparée.
 - `playtests/*-spoilers.json` contient la solution : ne pas l'ouvrir ni le citer pour une vraie énigme.
 - Exception : l'énigme d'exemple (`EXAMPLE_GAME`) est connue de l'utilisateur et ne figure pas dans le jeu final.
 

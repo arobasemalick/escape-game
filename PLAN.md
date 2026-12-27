@@ -33,12 +33,12 @@ Branche `story-and-puzzles`.
 - [x] **4. Deuxième lieu**, en secret : trois énigmes jouables en 3D, un test par lieu les résout dans le navigateur → *arrêt : bilan sans contenu*
 - [x] **5. Troisième lieu et fin**, en secret : deux énigmes jouables en 3D, puis la scène de fin. Le jeu se joue maintenant du début à la fin → *arrêt : bilan sans contenu*
 - [x] **6. Son** : 11 musiques libres qui se suivent, une ambiance par lieu, 7 bruitages. Validés à l'oreille sur `/sounds.html`
-- [ ] **7. Testeurs à l'aveugle** : parties à deux et seul, corrections, vérification de l'aspect des lieux → *arrêt : bilan sans contenu*
+- [x] **7. Testeurs à l'aveugle** : en 3D, sur images seules. À deux, 7 énigmes sur 7 résolues par Codex, puis les lieux 2 et 3 rejoués par Claude sans réponse refusée. Seul avec un carnet, 14 échecs voulus sur 14 après 10 essais (3 par Codex, 11 par Claude). Un fait ambigu, des commandes peu visibles et des détails d'image corrigés → *arrêt : bilan sans contenu*
 
-Les jalons 3 à 5 et 7 se font dans la session secrète. Le jalon 7 demande d'abord de masquer les remarques des testeurs dans les bilans.
+Les jalons 3 à 5 et 7 se font dans la session secrète.
 
 ## Prochaine action
-Jalon 7 : masquer les remarques des testeurs dans les bilans, puis faire jouer le vrai jeu en 3D par des testeurs Codex à l'aveugle, à deux carnets puis à un seul.
+Préparer la vraie partie : le vrai jeu en page d'accueil, puis une première partie entre deux humains, chronométrée.
 
 ## Décisions
 | Décision | Raison |
@@ -65,6 +65,7 @@ Jalon 7 : masquer les remarques des testeurs dans les bilans, puis faire jouer l
 | Codex enfermé avec `bwrap`, connexion à part dans `XDG_RUNTIME_DIR` | Aucun fichier de l'ordinateur visible ; dossier privé, en mémoire, effacé même après un plantage |
 | L'arbitre ignore l'énigme et Codex | Réutilisable à l'étape 3 : la page indique seulement `data-won` et `data-failed-attempts` |
 | Un outil bloqué est noté ; seul un outil qui répond annule la partie | Codex essaie parfois ses outils par habitude, sans rien obtenir |
+| Des testeurs Claude en plus, lancés sans aucun outil dans un dossier vide | Une autre IA devine autrement, et le quota Codex suffit. Pas de sous-agents : ils peuvent lire le projet |
 | Une seule connexion Codex par série, avec une pause entre les parties | Effacée à la fin de la série ou à l'arrêt du programme |
 | Mêmes limites pour toutes les parties : 10 refus, 60 tours | L'échec d'un agent seul vient alors du carnet manquant |
 | Tout le contenu secret, règles et vérifications comprises, est dans `vault/` | Le code d'une vérification révélerait l'énigme |
@@ -89,11 +90,11 @@ Jalon 7 : masquer les remarques des testeurs dans les bilans, puis faire jouer l
 - **Signes sans nom à l'écran** : chacun doit être reconnaissable seul. Couleur de la liqueur écrite au survol.
 - **Fauteuil** : il ne doit masquer aucun objet cliquable.
 - **Contenu secret** : un `expect` qui échoue affiche les valeurs comparées. Ne tester que des booléens ou des nombres.
-- **Tests en texte seul** : ils valident la logique, pas la lecture des images ni l'entente entre deux joueurs. À refaire à l'étape 3 avec un carnet par agent.
 - **Durée** : 45 à 60 minutes, c'est une estimation ; les agents ne la mesurent pas.
 - **Difficulté** : Codex juge presque tout facile. Seuls de vrais joueurs diront si la progression est bonne.
-- **Bilan des testeurs** : l'arbitre affiche leurs remarques, qui pourraient révéler une vraie énigme. À régler avant de lui en confier une.
+- **Bilan des testeurs** : pour le vrai jeu, `playtest:game` n'affiche que des nombres et encode les remarques.
 - **Testeurs sur images fixes** : ils ne voient pas le curseur changer au survol, donc ils jugent mal ce qui est cliquable.
 - **Touches des testeurs** : le pilote tient S et L à la fois. La coordination à deux n'est pas testée par les agents.
 - **Volumes** : réglés par la mesure, validés à l'oreille sur la page d'écoute. Réglages dans `LEVELS` (`src/audio/sound.ts`).
-- **Passage de la souris** : impossible à valider avec une seule pièce.
+- **Passage de la souris** : un seul agent tient la souris par partie, donc le passage reste à valider entre humains.
+- **Mises au point après les tests** : le message « Pas encore » et deux détails d'image n'ont pas été revus par des testeurs.

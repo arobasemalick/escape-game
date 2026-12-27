@@ -68,7 +68,7 @@ async function toolLine(testers: readonly CodexTester[]): Promise<string> {
 
 function report({ title, mustWin }: Run, outcome: Outcome, details: readonly string[]): string {
   const list = (name: string, items: readonly string[]) => [`### ${name}`, ...(items.length ? items.map((item) => `- ${item}`) : ['- Rien signalé'])];
-  const all = (key: 'puzzle' | 'interface' | 'agent') => outcome.debriefs.flatMap((debrief) => debrief[key]);
+  const all = (key: 'puzzle' | 'interface' | 'look' | 'agent') => outcome.debriefs.flatMap((debrief) => debrief[key]);
   return [
     `## ${title}`,
     `- Résultat : ${outcome.won ? 'réussite' : 'échec'} (attendu : ${mustWin ? 'réussite' : 'échec'})`,
@@ -77,6 +77,7 @@ function report({ title, mustWin }: Run, outcome: Outcome, details: readonly str
     ...details,
     ...list("Problèmes de l'énigme", all('puzzle')),
     ...list("Problèmes d'interface", all('interface')),
+    ...list("Problèmes d'aspect", all('look')),
     ...list("Problèmes de l'agent", all('agent')),
     '',
   ].join('\n');

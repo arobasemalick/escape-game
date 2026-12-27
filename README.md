@@ -13,12 +13,12 @@ Each player gets a different **notebook** on their phone, and describes it out l
 ## How can you not know your own game?
 - **A separate session.** Claude Code writes the story, the puzzles and the notebooks in a session of its own. The developer only reads a summary that gives nothing away.
 - **Encoded content.** Everything lives in `vault/`, unreadable at a glance. This is not real protection: **if you plan to play, do not decode it.** The automated tests only print numbers, never an answer.
-- **Blind testers.** Codex agents play without access to the code. Two agents with one notebook each must win by talking to each other. One agent with a single notebook must stay stuck.
+- **Blind testers.** AI agents (Codex and Claude) play from pictures only, without access to the code. Two agents with one notebook each must win by talking to each other. One agent with a single notebook must stay stuck.
 
-The example puzzle has been through these two-agent games. So far, the final puzzles have only been tested as text, by one agent at a time: first with both notebooks, then with only one. Two-agent games will follow once the 3D is built.
+The final game has been through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. No human has played it yet, so its length and difficulty are still guesses.
 
 ## Playing
-You need [Node.js](https://nodejs.org) 24, a large screen and two phones. For now, only the prototype is playable.
+You need [Node.js](https://nodejs.org) 24, a large screen and two phones. The commands below start the prototype, which makes a good warm-up.
 
 ```sh
 npm install
@@ -31,12 +31,13 @@ npm run dev                       # then open http://localhost:5173
 2. Each player opens their own notebook on their phone, and keeps it to themselves.
 3. One player holds the mouse. To confirm an answer, both players hold their key together: S for player 1, L for player 2.
 
-Once the final game is ready, `npm run notebooks -- game` will create its notebooks.
+For the real game, create the notebooks with `npm run notebooks -- game`, send `game-player-1.pdf` and `game-player-2.pdf` in the same way, then open http://localhost:5173/game.html?story=secret. Progress is saved in the browser.
 
 ## Status
 - [x] **Step 1**: prototype, with one room and one example puzzle
 - [x] **Step 2**: story, 3 places, 7 puzzles and the notebooks, written in secret
-- [ ] **Step 3**: the full 3D game, with hints and saved progress
+- [x] **Step 3**: the full 3D game, with hints and saved progress
+- [ ] **Next**: a first game between two humans
 
 The specification is in [SPEC.md](SPEC.md), progress and decisions in [PLAN.md](PLAN.md) (both in French).
 

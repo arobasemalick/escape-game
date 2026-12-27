@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { SCREEN } from '../../scripts/playtest/prompts.ts';
 import { playGame, type Seat } from '../../scripts/playtest/referee.ts';
 import { SYMBOLS } from '../../src/game/content.ts';
+import { DEMO_STORY } from '../../src/game/demo.ts';
 import { EXAMPLE_GAME } from '../../src/game/example.ts';
 import { solutionOf } from '../../src/game/rules.ts';
 
@@ -19,7 +20,7 @@ function scripted(turns: readonly ((heard: string) => object | Promise<object>)[
     tester: {
       ask(prompt, images) {
         heard.push({ prompt, images: images.length });
-        if (prompt.startsWith('La partie est terminée')) return Promise.resolve({ puzzle: [], interface: [], agent: [] });
+        if (prompt.startsWith('La partie est terminée')) return Promise.resolve({ puzzle: [], interface: [], look: [], agent: [] });
         const turn = turns[Math.min(next++, turns.length - 1)];
         return Promise.resolve(turn?.(prompt));
       },
@@ -62,6 +63,33 @@ test('two testers win by talking, and only see pictures', async ({ page }) => {
   expect(pilotHeard.map(({ images }) => images).join()).toBe('2,1,1,0');
   expect(partnerHeard.some(({ prompt }) => prompt.includes('question'))).toBe(true);
   expect(pilotHeard.some(({ prompt }) => prompt.includes('réponse'))).toBe(true);
+});
+
+test('in a longer game, testers stop after the last puzzle they were given', async ({ page }) => {
+  await page.goto('/game.html');
+  await page.waitForSelector('#start:visible');
+  const clickOn = async (selector: string, times = 1) => {
+    const box = await page.locator(selector).boundingBox();
+    return { type: 'click', x: Math.round((box?.x ?? 0) + (box?.width ?? 0) / 2), y: Math.round((box?.y ?? 0) + (box?.height ?? 0) / 2), times };
+  };
+  const { slots, solution } = DEMO_STORY.campaign[0] ?? { slots: [], solution: [] };
+  const pilot = scripted([
+    async () => ({ message: '', actions: [await clickOn('#start')] }),
+    async () => ({ message: '', actions: [await clickOn('#card button')] }),
+    async () => {
+      const clicks = await Promise.all(slots.map(({ options, initial }, i) =>
+        clickOn(`.demo-slot >> nth=${i}`, (options.indexOf(solution[i] ?? '') - options.indexOf(initial ?? '') + options.length) % options.length || options.length)));
+      const confirm = await clickOn('#confirm');
+      // The second click must be dropped: it was not meant for the card that appears.
+      return { message: '', actions: [...clicks, confirm, confirm] };
+    },
+    async () => ({ message: '', actions: [await clickOn('#card button')] }),
+  ], []);
+  const outcome = await playGame(page, [pilot], { attempts: 3, turns: 8, lastPuzzle: 1 });
+  expect(outcome.won).toBe(true);
+  expect(outcome.turns).toBe(4);
+  expect(outcome.missedClicks).toBe(0);
+  expect(outcome.transcript.every(({ puzzle }) => puzzle === 1)).toBe(true);
 });
 
 test('the game stops after too many refused combinations, or too many turns', async ({ page }) => {

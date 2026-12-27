@@ -46,3 +46,6 @@
 /* Two keys to hold: their panel is taller than the button. */
 body:has(#together:not([hidden])) #stage #caption { bottom: 24.5vh; }
 body:has(#caption:not(:empty)) #answer p { visibility: hidden; }
+
+/* In a whole game, players meet new controls all the time: their arrows are faint, but never hidden. */
+#hotspots .hotspot[data-arrow]:not([data-turn], :hover, :focus-visible)::after { opacity: 0.65; }
