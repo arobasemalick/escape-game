@@ -26,6 +26,11 @@ Les deux joueurs découvrent le jeu, y compris le développeur : **il ne doit co
 - La souris change de main à chaque lieu ; le jeu l'annonce.
 - Aucune énigme ne repose sur la rapidité ou sur des connaissances extérieures.
 
+## Conception des énigmes
+- **L'objectif du moment est toujours clair à l'écran** : les joueurs savent quoi obtenir sans ouvrir leur carnet. Il leur reste à trouver comment.
+- **Les carnets donnent des faits à recouper, jamais la marche à suivre.**
+- **La difficulté est progressive** : la première énigme est facile.
+
 ## Hors périmètre
 Serveur, carnets imprimés ou interactifs, déploiement, comptes, version mobile, multijoueur en ligne, marche libre, traduction.
 
@@ -43,15 +48,15 @@ Serveur, carnets imprimés ou interactifs, déploiement, comptes, version mobile
 - Énigmes, solutions et carnets sont créés dans une session séparée, dont le développeur ne lit que le bilan.
 - Ils vivent dans un dossier dédié, encodés pour ne pas être lisibles d'un coup d'œil.
 - Rien sur leur contenu dans les réponses, les plans, les commits, les noms de fichiers ou de tests, ni les messages d'erreur.
-- Exception : l'énigme d'exemple de l'étape 1 est connue du développeur. Sa variante d'essai est tirée au hasard par un script, et personne n'en lit le contenu. Aucune des deux ne figure dans le jeu final.
+- Exception : l'énigme d'exemple de l'étape 1 est connue du développeur. Elle ne figure pas dans le jeu final.
 
 ## Étapes
-1. **Prototype** : une pièce, une énigme d'exemple avec deux mini-carnets. Valide le style, les contrôles et la coopération. Inclut l'action simultanée et le son. Les indices, la sauvegarde et le passage de la souris attendent l'étape 3.
+1. **Prototype** : une pièce, une énigme d'exemple avec deux mini-carnets. Valide le style, les contrôles et la coopération. Inclut l'action simultanée et le son. Se termine par des agents testeurs à l'aveugle sur l'énigme d'exemple. Les indices, la sauvegarde et le passage de la souris attendent l'étape 3.
 2. **Scénario et énigmes**, en secret.
 3. **Jeu complet**, puis tests à l'aveugle et corrections.
 
 ## Critères de fin
 - Un test automatisé termine le jeu du début à la fin.
-- Deux agents testeurs, avec un carnet chacun et sans accès au code, terminent le jeu en se parlant.
-- Un agent seul, avec un seul carnet, reste bloqué sur les énigmes coopératives.
+- Deux agents testeurs, avec un carnet chacun et sans accès au code, terminent le jeu en se parlant. Un seul pilote le jeu.
+- Un agent seul, avec un seul carnet et un nombre d'essais limité, reste bloqué sur les énigmes coopératives.
 - Lint, typage et tests passent.
