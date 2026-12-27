@@ -1,9 +1,15 @@
-// All the sounds of the game. Rain and effects are computed; only the piano is a recording (see CREDITS.md).
+// All the sounds of the game. Rain and effects are computed; only the piano is recorded (see CREDITS.md).
 // Browsers refuse to play anything before the first click: call start() from a click.
 
-const MUSIC_FILE = '/audio/gnossienne-1.ogg';
-/** Above 1 for the music: the recording is very quiet, and the rain would cover it. */
-const LEVELS = { rain: 0.035, music: 1.6, effects: 0.6 } as const;
+import type { Ambience } from '../game/story.ts';
+import { PIECES, nextPiece } from './music.ts';
+
+/** Volumes, to adjust by ear on /sounds.html. Each piece of music has its own, in music.ts. */
+export const LEVELS = { rain: 0.035, wind: 0.2, fire: 0.12, effects: 0.6 } as const;
+
+/** Seconds: the music fades out in FADE; a SILENCE separates two pieces. */
+const FADE = 1.5;
+const SILENCE = 4;
 
 /** Random values: a hiss that contains every pitch, from which filters carve the other noises. */
 function createNoise(context: BaseAudioContext, seconds: number): AudioBuffer {
@@ -37,6 +43,42 @@ export function startRain(context: BaseAudioContext, output: AudioNode) {
   source.connect(low).connect(high).connect(gusts);
   source.start();
   drift.start();
+}
+
+/** Wind around a house: the same hiss, reduced to a low whistle that slowly slides up and down. */
+export function startWind(context: BaseAudioContext, output: AudioNode) {
+  const source = context.createBufferSource();
+  source.buffer = createNoise(context, 7);
+  source.loop = true;
+  const whistle = new BiquadFilterNode(context, { type: 'bandpass', frequency: 380, Q: 3 });
+  const gusts = createGain(context, 0.6, output);
+  source.connect(whistle).connect(gusts);
+  source.start();
+  // Two rhythms that never fall together, so that the ear finds no loop.
+  for (const [seconds, target, amount] of [[11, whistle.frequency, 160], [17, gusts.gain, 0.4]] as const) {
+    const drift = new OscillatorNode(context, { frequency: 1 / seconds });
+    drift.connect(new GainNode(context, { gain: amount })).connect(target);
+    drift.start();
+  }
+}
+
+/** A log fire: a low rumble, and crackles at random moments. */
+export function startFire(context: BaseAudioContext, output: AudioNode) {
+  const seconds = 12;
+  const buffer = context.createBuffer(1, seconds * context.sampleRate, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let crackle = 0; crackle < seconds * 9; crackle++) {
+    const start = Math.floor(Math.random() * (samples.length - 2000));
+    const peak = 0.15 + 0.85 * Math.random() ** 4; // many small ones, a few loud ones
+    const length = 60 + Math.random() * 500;
+    for (let i = 0; i < length * 4; i++) samples[start + i] = (samples[start + i] ?? 0) + peak * (Math.random() * 2 - 1) * Math.exp(-i / length);
+  }
+  const crackles = new AudioBufferSourceNode(context, { buffer, loop: true });
+  crackles.connect(new BiquadFilterNode(context, { type: 'highpass', frequency: 900 })).connect(output);
+  crackles.start();
+  const rumble = new AudioBufferSourceNode(context, { buffer: createNoise(context, 5), loop: true });
+  rumble.connect(new BiquadFilterNode(context, { type: 'lowpass', frequency: 160 })).connect(createGain(context, 0.5, output));
+  rumble.start();
 }
 
 /** Short sounds, played on demand. */
@@ -76,6 +118,21 @@ export function createEffects(context: BaseAudioContext, output: AudioNode) {
       tone(1250, 0, 0.06, 0.09);
       click(1500, 0.11, 0.55, 0.05);
     },
+    /** A key pressed: one light tap. */
+    press() {
+      click(1900, 0, 0.9, 0.04);
+      tone(420, 0, 0.12, 0.08, 300);
+    },
+    /** A sheet of paper: a soft brush, then a softer one. */
+    page() {
+      click(3400, 0, 0.55, 0.16);
+      click(2300, 0.09, 0.6, 0.24);
+    },
+    /** A hint: two small notes, like someone clearing their throat politely. */
+    hint() {
+      tone(698.46, 0, 0.12, 0.9);
+      tone(1046.5, 0.13, 0.1, 1.2);
+    },
     /** The lock does not give way: two dull knocks, never harsh. */
     refuse() {
       for (const delay of [0, 0.17]) {
@@ -94,42 +151,118 @@ export function createEffects(context: BaseAudioContext, output: AudioNode) {
         tone(frequency * 2.76, delay, 0.035, 0.9); // the metallic edge of a small bell
       });
     },
+    /** The end of the game: the same chime, slower and wider, that settles on a full chord. */
+    finish() {
+      const notes = [174.61, 261.63, 349.23, 440, 523.25, 698.46, 880]; // F major: the light version of the key
+      notes.forEach((frequency, i) => {
+        const delay = i * 0.24;
+        tone(frequency, delay, 0.15, 5 - delay);
+        tone(frequency * 2.76, delay, 0.02, 1.2);
+      });
+    },
   };
 }
 
 export type Effect = keyof ReturnType<typeof createEffects>;
 
-export function createSound() {
-  let context: AudioContext | undefined;
-  let master: GainNode | undefined;
-  let effects: ReturnType<typeof createEffects> | undefined;
-  let muted = false;
+export const AMBIENCES: Readonly<Record<Ambience, (context: BaseAudioContext, output: AudioNode) => void>> = {
+  rain: startRain, wind: startWind, fire: startFire,
+};
+
+/** The chimes have their own key: the music steps back while they ring. */
+const CHIME_SECONDS: Partial<Record<Effect, number>> = { open: 3, finish: 5 };
+
+/** One piece after another, with a short silence in between. */
+function createMusic(context: AudioContext, output: AudioNode) {
+  const player = document.body.appendChild(new Audio());
+  const volume = createGain(context, 0, output);
+  context.createMediaElementSource(player).connect(volume);
+  let current: number | undefined;
+  let place: 1 | 2 | 3 = 1;
+  let timer: number | undefined;
+
+  function playNext(delay: number) {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      current = nextPiece(current, place);
+      const piece = PIECES[current];
+      if (!piece) return;
+      volume.gain.cancelScheduledValues(context.currentTime);
+      volume.gain.setValueAtTime(piece.gain, context.currentTime);
+      player.src = `/audio/${piece.file}`;
+      // The game stays playable without music.
+      player.play().catch((error: unknown) => console.warn('Music could not start', error));
+    }, delay * 1000);
+  }
+  player.addEventListener('ended', () => playNext(SILENCE));
 
   return {
-    start() {
-      if (context) return;
-      context = new AudioContext();
-      master = createGain(context, 0, context.destination);
-      // Everything fades in: silence is never broken abruptly.
-      master.gain.linearRampToValueAtTime(1, context.currentTime + 2);
-      startRain(context, createGain(context, LEVELS.rain, master));
-      effects = createEffects(context, createGain(context, LEVELS.effects, master));
-
-      const music = document.body.appendChild(new Audio(MUSIC_FILE));
-      music.loop = true;
-      context.createMediaElementSource(music).connect(createGain(context, LEVELS.music, master));
-      // The game stays playable without music.
-      music.play().catch((error: unknown) => console.warn('Music could not start', error));
+    /** Another place, another piece. */
+    enter(newPlace: 1 | 2 | 3) {
+      place = newPlace;
+      volume.gain.setTargetAtTime(0, context.currentTime, FADE / 4);
+      playNext(current === undefined ? 0 : FADE);
     },
+  };
+}
+
+export function createSound() {
+  let game: ReturnType<typeof createGame> | undefined;
+  let muted = false;
+
+  function createGame() {
+    const context = new AudioContext();
+    const master = createGain(context, 0, context.destination);
+    // Everything fades in: silence is never broken abruptly.
+    master.gain.linearRampToValueAtTime(muted ? 0 : 1, context.currentTime + 2);
+    const musicLevel = createGain(context, 1, master);
+    return {
+      context, master, musicLevel,
+      music: createMusic(context, musicLevel),
+      effects: createEffects(context, createGain(context, LEVELS.effects, master)),
+      ambiences: new Map<Ambience, GainNode>(),
+    };
+  }
+
+  /** Brings in the background noises of this list, and fades out the others. */
+  function setAmbiences(wanted: readonly Ambience[]) {
+    if (!game) return;
+    const { context, master, ambiences } = game;
+    for (const name of wanted) {
+      if (ambiences.has(name)) continue;
+      const gain = createGain(context, 0, master);
+      AMBIENCES[name](context, gain);
+      ambiences.set(name, gain);
+    }
+    for (const [name, gain] of ambiences) {
+      gain.gain.setTargetAtTime(wanted.includes(name) ? LEVELS[name] : 0, context.currentTime, 0.8);
+    }
+  }
+
+  return {
+    /** Starts the sound, or changes its mood. The first call must come from a click. */
+    enter(place: 1 | 2 | 3, ambiences: readonly Ambience[]) {
+      game ??= createGame();
+      game.music.enter(place);
+      setAmbiences(ambiences);
+    },
+    setAmbiences,
     play(effect: Effect) {
-      effects?.[effect]();
+      if (!game) return;
+      const { context, effects, musicLevel } = game;
+      effects[effect]();
+      const seconds = CHIME_SECONDS[effect];
+      if (!seconds) return;
+      musicLevel.gain.cancelScheduledValues(context.currentTime);
+      musicLevel.gain.setTargetAtTime(0.15, context.currentTime, 0.1);
+      musicLevel.gain.setTargetAtTime(1, context.currentTime + seconds, 0.7);
     },
     /** Returns true when the sound is now off. */
     toggle(): boolean {
       muted = !muted;
-      if (context && master) {
-        master.gain.cancelScheduledValues(context.currentTime);
-        master.gain.setTargetAtTime(muted ? 0 : 1, context.currentTime, 0.05);
+      if (game) {
+        game.master.gain.cancelScheduledValues(game.context.currentTime);
+        game.master.gain.setTargetAtTime(muted ? 0 : 1, game.context.currentTime, 0.05);
       }
       return muted;
     },

@@ -32,13 +32,13 @@ Branche `story-and-puzzles`.
 - [x] **3. Premier lieu**, en secret : deux énigmes jouables en 3D, un test les résout dans le navigateur, coffre fermé. 60 images/s → *arrêt : bilan sans contenu*
 - [x] **4. Deuxième lieu**, en secret : trois énigmes jouables en 3D, un test par lieu les résout dans le navigateur → *arrêt : bilan sans contenu*
 - [x] **5. Troisième lieu et fin**, en secret : deux énigmes jouables en 3D, puis la scène de fin. Le jeu se joue maintenant du début à la fin → *arrêt : bilan sans contenu*
-- [ ] **6. Son** : plusieurs musiques libres, bruitages → *arrêt : l'utilisateur valide à l'oreille, hors du jeu*
+- [x] **6. Son** : 11 musiques libres qui se suivent, une ambiance par lieu, 7 bruitages. Validés à l'oreille sur `/sounds.html`
 - [ ] **7. Testeurs à l'aveugle** : parties à deux et seul, corrections, vérification de l'aspect des lieux → *arrêt : bilan sans contenu*
 
 Les jalons 3 à 5 et 7 se font dans la session secrète. Le jalon 7 demande d'abord de masquer les remarques des testeurs dans les bilans.
 
 ## Prochaine action
-Jalon 6 : le son. Choisir plusieurs musiques libres et des bruitages, que l'utilisateur valide à l'oreille sur une page à part, hors du jeu.
+Jalon 7 : masquer les remarques des testeurs dans les bilans, puis faire jouer le vrai jeu en 3D par des testeurs Codex à l'aveugle, à deux carnets puis à un seul.
 
 ## Décisions
 | Décision | Raison |
@@ -60,7 +60,7 @@ Jalon 6 : le son. Choisir plusieurs musiques libres et des bruitages, que l'util
 | « Rejouer » recharge la page | Le moyen le plus sûr de tout remettre à zéro |
 | Ni variante cachée ni essai à deux pour l'exemple | Des agents testeurs à l'aveugle les remplacent |
 | Objectif affiché en permanence en haut de l'écran | On doit savoir quoi obtenir sans ouvrir un carnet |
-| Son : *Gnossienne nº 1* de Satie par La Pianista ; pluie et effets synthétisés | Œuvre du domaine public, interprétation sous CC BY-SA 3.0 : auteur cité à l'écran de fin et dans `CREDITS.md` |
+| Son : 11 morceaux de piano (Satie, Debussy, Ravel), 39 minutes ; ambiances et effets synthétisés | Œuvres du domaine public, interprétations sous licence libre : interprètes cités à l'écran de fin et dans `CREDITS.md` |
 | Un arbitre est seul à ouvrir le navigateur | Les testeurs ne reçoivent que des images et des messages : rien à fouiller |
 | Codex enfermé avec `bwrap`, connexion à part dans `XDG_RUNTIME_DIR` | Aucun fichier de l'ordinateur visible ; dossier privé, en mémoire, effacé même après un plantage |
 | L'arbitre ignore l'énigme et Codex | Réutilisable à l'étape 3 : la page indique seulement `data-won` et `data-failed-attempts` |
@@ -95,6 +95,5 @@ Jalon 6 : le son. Choisir plusieurs musiques libres et des bruitages, que l'util
 - **Bilan des testeurs** : l'arbitre affiche leurs remarques, qui pourraient révéler une vraie énigme. À régler avant de lui en confier une.
 - **Testeurs sur images fixes** : ils ne voient pas le curseur changer au survol, donc ils jugent mal ce qui est cliquable.
 - **Touches des testeurs** : le pilote tient S et L à la fois. La coordination à deux n'est pas testée par les agents.
-- **Volumes** : réglés par la mesure, à valider à l'oreille. Réglages dans `LEVELS` (`src/audio/sound.ts`).
-- **Une seule musique** : 3 min 38 en boucle, trop court pour une partie de 45 à 60 minutes.
+- **Volumes** : réglés par la mesure, validés à l'oreille sur la page d'écoute. Réglages dans `LEVELS` (`src/audio/sound.ts`).
 - **Passage de la souris** : impossible à valider avec une seule pièce.

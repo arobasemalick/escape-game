@@ -1,4 +1,5 @@
 // Sentences shown to the players during the game, in French.
+import { MUSIC_CREDIT } from '../audio/music.ts';
 import type { Liqueur } from '../game/content.ts';
 import type { Player } from '../game/rules.ts';
 import { LIQUEUR_LABELS } from './labels.ts';
@@ -39,6 +40,6 @@ export const MESSAGES = {
     title: 'Le service est servi',
     texts: ['Cinq verres, dans l’ordre du protocole. Le cabinet vous fait enfin confiance.', 'Il est bien le seul.'],
     replay: 'Rejouer',
-    credit: 'Musique : Gnossienne nº 1 d’Erik Satie, par La Pianista (CC BY-SA 3.0)',
+    credit: MUSIC_CREDIT,
   },
 } as const;

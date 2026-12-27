@@ -35,10 +35,17 @@ test('a whole game: places, mouse changes, puzzles, ending, then a new game', as
   await page.goto('/game.html');
   expect(await visible(page, '#resume')).toBe(false);
   await page.click('#start');
+  const music = new Set<string>();
   for (const [index, { place, together }] of DEMO_STORY.campaign.entries()) {
     expect(await shows(page, '#card', DEMO_STORY.places[place].title)).toBe(true);
     // The mouse goes to player 1, then 2, then 1.
     expect(await shows(page, '#card', `Joueur ${place === 2 ? 2 : 1}`)).toBe(true);
+    // Another place, another piece of music.
+    await page.waitForFunction((heard) => {
+      const player = document.querySelector('audio');
+      return player && !player.paused && player.currentTime > 0 && !heard.includes(player.src);
+    }, [...music]);
+    music.add(await page.evaluate(() => document.querySelector('audio')?.src ?? ''));
     // The next objective waits until the players have read the card.
     expect(await visible(page, '#objective')).toBe(false);
     await page.click('#card button');

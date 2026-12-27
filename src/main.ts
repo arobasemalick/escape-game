@@ -115,7 +115,7 @@ soundButton.addEventListener('click', () => {
 
 const hud = createHud(find('#hud'), {
   onStart: () => {
-    sound.start();
+    sound.enter(1, ['rain']);
     soundButton.hidden = false;
     hud.showObjective(true);
     showControls();

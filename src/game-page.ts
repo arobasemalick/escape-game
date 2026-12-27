@@ -36,16 +36,18 @@ const screens = createScreens(find('#hud'), {
   onStart() {
     state = startCampaign(campaign);
     localStorage.removeItem(SAVE_KEY);
-    sound.start();
     enterPlace();
   },
   onResume() {
-    sound.start();
+    playPlace();
     showPhase();
   },
   onConfirm: () => dispatch({ type: 'confirm' }),
   onHint: () => dispatch({ type: 'hint' }),
-  onHintsToggled: refresh,
+  onHintsToggled() {
+    sound.play('page');
+    refresh();
+  },
   onSound: () => screens.showSound(!sound.toggle()),
 });
 const keys = createHoldKeys({
@@ -65,8 +67,11 @@ function dispatch(action: CampaignAction) {
     status = 'incomplete';
   } else if (state.values !== previous.values) {
     status = 'ready';
-    if (action.type === 'set') sound.play('turn');
-  }
+    // A slot that starts empty is typed in; the others are turned.
+    const isTyped = action.type !== 'set' || campaign[state.puzzle]?.slots[action.slot]?.initial === undefined;
+    if (action.type === 'set' || action.type === 'clear') sound.play(isTyped ? 'press' : 'turn');
+  } else if (hintsShown(campaign, state).length > hintsShown(campaign, previous).length) sound.play('hint');
+  else if (action.type === 'press' && state.holding[action.player] && !previous.holding[action.player]) sound.play('press');
   // While keys are held, this runs at every frame: only the gauge changes, and nothing is worth saving.
   const isHolding = action.type === 'press' || action.type === 'release' || action.type === 'wait';
   if (isHolding && state.phase === previous.phase && state.failedAttempts === previous.failedAttempts) {
@@ -77,6 +82,7 @@ function dispatch(action: CampaignAction) {
   if (state.phase !== previous.phase || state.puzzle !== previous.puzzle) {
     if (state.phase === 'solved') {
       sound.play('open');
+      if (state.puzzle === campaign.length - 1) sound.setAmbiences(story.ambiences.ending);
       refresh();
       void stage.celebrate(state).then(showPhase);
       return;
@@ -86,9 +92,17 @@ function dispatch(action: CampaignAction) {
   } else refresh();
 }
 
+/** Music and background noises of the current place. */
+function playPlace() {
+  const place = campaign[state.puzzle]?.place ?? 1;
+  sound.enter(place, story.ambiences[place]);
+}
+
 /** Announces the place, and who takes the mouse. */
 function enterPlace() {
   const place = campaign[state.puzzle]?.place ?? 1;
+  playPlace();
+  sound.play('page');
   screens.showCard(story.places[place], { label: SCREENS.enter, mouse: mouseHolder(campaign, state), onClose: showPhase });
   refresh();
 }
@@ -97,9 +111,11 @@ function enterPlace() {
 function showPhase() {
   const success = story.puzzles[state.puzzle]?.success;
   if (state.phase === 'solved' && success) {
+    sound.play('page');
     screens.showCard(success, { label: SCREENS.goOn, onClose: () => dispatch({ type: 'continue' }) });
   }
   if (state.phase === 'finished') {
+    sound.play('finish');
     // Starting from a fresh page is the surest way to reset everything.
     screens.showCard(story.ending, { label: SCREENS.replay, note: SCREENS.credit, onClose: () => location.reload() });
   }

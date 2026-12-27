@@ -36,6 +36,7 @@ export const DEMO_STORY: GameStory = {
     2: { title: 'Deuxième lieu', texts: ['La porte s’ouvre sur une autre pièce.'] },
     3: { title: 'Troisième lieu', texts: ['La dernière porte. Elle grince, par principe.'] },
   },
+  ambiences: { 1: ['rain'], 2: ['fire'], 3: ['wind'], ending: [] },
   puzzles: [
     { objective: 'Objectif : choisir « bleu » et « trois ».', success: { title: 'C’est ouvert', texts: ['Ici, un morceau d’histoire récompense les joueurs.'] } },
     { objective: 'Objectif : choisir « sud », puis tenir ensemble vos touches S et L.', success: { title: 'Ensemble', texts: ['Cette réponse se valide à deux.'] } },

@@ -1,0 +1,16 @@
+body { margin: 0; background: #0d2a22; color: #f3e6c8; font: 20px/1.45 'Josefin Sans', sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 24px 80px; }
+h1, h2 { font-family: Limelight, serif; font-weight: 400; color: #e6b66a; }
+h1 { font-size: 40px; margin: 0 0 8px; }
+h2 { font-size: 28px; margin: 40px 0 4px; }
+p { margin: 4px 0 12px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #b98a4655; }
+small { display: block; color: #d9c79f; font-size: 16px; }
+button { font: inherit; color: inherit; background: #123c30; border: 1px solid #b98a46; padding: 8px 18px; min-width: 116px; cursor: pointer; }
+button[aria-pressed='true'] { background: #cfa055; color: #14231d; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #ffe3ae; outline-offset: 2px; }
+label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+input[type='checkbox'] { width: 24px; height: 24px; accent-color: #cfa055; }
+input[type='range'] { width: 150px; accent-color: #cfa055; }
+textarea { width: 100%; box-sizing: border-box; height: 130px; font: inherit; font-size: 17px; color: inherit; background: #123c30; border: 1px solid #b98a46; padding: 12px; }

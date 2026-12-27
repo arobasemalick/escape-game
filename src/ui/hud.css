@@ -50,7 +50,7 @@ button.hotspot { cursor: pointer; }
 /* Above the doors, so that the glasses stay visible. */
 #ending { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); width: max-content; max-width: 130vh; padding-block: 3vh 3.5vh; }
 #ending h1 { font-size: 6vh; }
-#hud .credit { margin: 1.8vh 0 0; font-size: 3vh; color: #cdbd9c; }
+#hud .credit { margin: 1.8vh 0 0; font-size: 2.3vh; color: #cdbd9c; }
 
 /* Stays on screen from the welcome to the win, camera moves included. */
 #hud #objective {
