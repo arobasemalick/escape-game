@@ -28,7 +28,7 @@ Branche `story-and-puzzles`.
 
 ## Étape 3 : jeu complet
 - [x] **1. Logique du jeu entier** : enchaînement des énigmes, indices, sauvegarde, passage de la souris, sans affichage (`src/game/campaign.ts`). Un test termine les 7 énigmes
-- [ ] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. Montrés avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
+- [x] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. À voir sur `/game.html`, avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
 - [ ] **3. Premier lieu**, en secret → *arrêt : bilan sans contenu*
 - [ ] **4. Deuxième lieu**, en secret → *arrêt : bilan sans contenu*
 - [ ] **5. Troisième lieu et fin**, en secret → *arrêt : bilan sans contenu*
@@ -38,7 +38,7 @@ Branche `story-and-puzzles`.
 Les jalons 3 à 5 et 7 se font dans la session secrète. Le jalon 7 demande d'abord de masquer les remarques des testeurs dans les bilans.
 
 ## Prochaine action
-Jalon 2 : les écrans communs, avec un contenu factice que l'utilisateur peut regarder.
+L'utilisateur valide les écrans communs sur `/game.html`. Ensuite, jalon 3 : le premier lieu, en secret.
 
 ## Décisions
 | Décision | Raison |
@@ -76,6 +76,10 @@ Jalon 2 : les écrans communs, avec un contenu factice que l'utilisateur peut re
 | Logique du jeu dans un fichier neutre, contenu dans `vault/` | L'utilisateur peut lire et relire le code du jeu sans rien apprendre |
 | Une réponse incomplète ne compte pas comme un essai | C'est un oubli, pas une erreur |
 | Sauvegarde abîmée ou d'une ancienne version : la partie recommence | Mieux qu'un jeu bloqué |
+| Jeu complet sur `game.html`, prototype sur la page d'accueil | Le prototype reste jouable et testé jusqu'à la fin |
+| Écrans séparés du décor (`src/ui/stage.ts`) | Chaque lieu apporte son décor 3D, sans toucher aux écrans |
+| Les indices se demandent un par un, dans un panneau | Personne ne lit la solution par accident |
+| « Nouvelle partie » demande un second clic | Un clic ne doit pas effacer une heure de jeu |
 | `README.md` en anglais, les autres documents en français | Vitrine du dépôt public ; les autres servent au travail |
 | Performances : rien au-dessus de 30 images/s | Mesuré vers 52 ; le jeu se jouera dans Brave |
 

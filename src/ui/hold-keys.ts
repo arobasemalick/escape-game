@@ -1,11 +1,11 @@
 // The key each player holds: S for player 1, L for player 2.
-import type { Player } from '../game/rules.ts';
+import type { Player } from '../game/hold.ts';
 
 /** Position on the keyboard, not the printed letter: it is the same on AZERTY and QWERTY. */
 const KEYS: Partial<Record<string, Player>> = { KeyS: 1, KeyL: 2 };
 
 interface HoldKeysOptions {
-  /** Keys only count in front of the cabinet. */
+  /** Keys only count when an answer can be confirmed together. */
   readonly isActive: () => boolean;
   readonly onPress: (player: Player) => void;
   readonly onRelease: (player: Player) => void;

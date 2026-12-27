@@ -59,12 +59,12 @@ button.hotspot { cursor: pointer; }
 }
 
 /* Held keys: one badge per player, and a gauge that fills while both are held. */
-#hold {
+#hold, .hold {
   position: fixed; bottom: 4vh; left: 50%; transform: translateX(-50%); display: grid; width: 100vh;
   grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.2vh 3vh; padding: 2vh 4vh 1.2vh;
   background: #0a2a22e6; border: 0.2vh solid #c79a58; pointer-events: none;
 }
-#hold p { grid-column: 1 / -1; margin: 0; text-align: center; }
+#hold p, .hold p { grid-column: 1 / -1; margin: 0; text-align: center; }
 .key { display: flex; align-items: center; justify-content: center; gap: 2vh; }
 .key kbd {
   display: grid; place-items: center; width: 6.5vh; height: 6.5vh; padding-top: 0.6vh; box-sizing: border-box;

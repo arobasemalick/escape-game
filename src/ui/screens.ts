@@ -1,0 +1,166 @@
+// The screens every place shares: welcome, cards, objective, answer bar, hints. It only displays, and reports clicks.
+import type { Hold, Player } from '../game/hold.ts';
+import type { Card } from '../game/story.ts';
+import { SCREENS } from '../text/screens.ts';
+import { createHoldBar } from './hold-bar.ts';
+
+export interface ScreenActions {
+  readonly onStart: () => void;
+  readonly onResume: () => void;
+  readonly onConfirm: () => void;
+  readonly onHint: () => void;
+  /** Hints opened or closed. */
+  readonly onHintsToggled: () => void;
+  readonly onSound: () => void;
+}
+
+export type AnswerStatus = keyof typeof SCREENS.answer;
+
+const button = (id: string, text = '') => `<button id="${id}" type="button">${text}</button>`;
+
+export function createScreens(root: HTMLElement, actions: ScreenActions) {
+  root.innerHTML = `
+    <header id="objective" hidden><p id="goal"></p><p id="mouse"></p></header>
+    <section id="answer" hidden>${button('confirm', SCREENS.confirm)}<p role="status"></p></section>
+    <section id="together" class="hold" hidden></section>
+    <nav id="tools" hidden>${button('open-hints', SCREENS.hints.open)}${button('sound', SCREENS.soundOn)}</nav>
+    <section id="hints" class="veil" role="dialog" aria-labelledby="hints-title" hidden>
+      <div class="panel">
+        <h1 id="hints-title">${SCREENS.hints.title}</h1>
+        <p>${SCREENS.hints.intro}</p>
+        <ol></ol>
+        <div class="buttons">${button('next-hint')}${button('close-hints', SCREENS.hints.close)}</div>
+      </div>
+    </section>
+    <section id="welcome" class="veil" hidden>
+      <div class="panel">
+        <h1></h1><div class="texts"></div>
+        <div class="buttons">${button('resume', SCREENS.resume)}${button('start')}</div>
+      </div>
+    </section>
+    <section id="card" class="veil" role="dialog" aria-labelledby="card-title" hidden>
+      <div class="panel"><h1 id="card-title"></h1><div class="texts"></div><button type="button"></button></div>
+    </section>`;
+
+  const find = <T extends HTMLElement = HTMLElement>(selector: string): T => {
+    const element = root.querySelector<T>(selector);
+    if (!element) throw new Error(`Missing screen element: ${selector}`);
+    return element;
+  };
+  const [objective, answer, together, tools] = [find('#objective'), find('#answer'), find('#together'), find('#tools')];
+  const [hints, welcome, card] = [find('#hints'), find('#welcome'), find('#card')];
+  const [start, resume, nextHint] = [find('#start'), find('#resume'), find('#next-hint')];
+  const cardButton = find('#card button');
+  const updateHold = createHoldBar(together, SCREENS.hold);
+
+  const paragraphs = (texts: readonly string[], className = '') => texts.map((text) => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = text;
+    paragraph.className = className;
+    return paragraph;
+  });
+  const fill = (section: HTMLElement, { title, texts }: Card, extra: readonly HTMLElement[] = []) => {
+    section.querySelector('h1')?.replaceChildren(title);
+    section.querySelector('.texts')?.replaceChildren(...paragraphs(texts), ...extra);
+  };
+
+  function toggleHints(open: boolean) {
+    if (hints.hidden !== open) return;
+    hints.hidden = !open;
+    actions.onHintsToggled();
+    if (open) (nextHint.hidden ? find('#close-hints') : nextHint).focus();
+  }
+
+  /** Erasing a game takes two clicks: the first one only changes the button. */
+  let mustAsk = false;
+  start.addEventListener('click', () => {
+    if (mustAsk) {
+      mustAsk = false;
+      start.textContent = SCREENS.eraseGame;
+      return;
+    }
+    welcome.hidden = true;
+    actions.onStart();
+  });
+  resume.addEventListener('click', () => {
+    welcome.hidden = true;
+    actions.onResume();
+  });
+  let onCard = () => {};
+  cardButton.addEventListener('click', () => {
+    card.hidden = true;
+    onCard();
+  });
+  find('#confirm').addEventListener('click', actions.onConfirm);
+  find('#open-hints').addEventListener('click', () => toggleHints(true));
+  find('#close-hints').addEventListener('click', () => toggleHints(false));
+  nextHint.addEventListener('click', actions.onHint);
+  find('#sound').addEventListener('click', actions.onSound);
+  window.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') toggleHints(false);
+  });
+
+  return {
+    /** True while a panel covers the game. */
+    isCovered: () => [hints, welcome, card].some((panel) => !panel.hidden),
+
+    /** True while the players read the welcome or a card: the puzzle must not show behind it. */
+    isReading: () => [welcome, card].some((panel) => !panel.hidden),
+
+    showWelcome(text: Card, canResume: boolean) {
+      fill(welcome, text);
+      mustAsk = canResume;
+      start.textContent = canResume ? SCREENS.newGame : SCREENS.start;
+      resume.hidden = !canResume;
+      welcome.hidden = false;
+      (canResume ? resume : start).focus();
+    },
+
+    /** A text with one button. "mouse": the player who must now take it. */
+    showCard(text: Card, { label, mouse, note, onClose }: {
+      readonly label: string; readonly mouse?: Player; readonly note?: string; readonly onClose: () => void;
+    }) {
+      fill(card, text, [
+        ...(mouse ? paragraphs([SCREENS.takeMouse(mouse)], 'handover') : []),
+        ...(note ? paragraphs([note], 'credit') : []),
+      ]);
+      cardButton.textContent = label;
+      onCard = onClose;
+      card.hidden = false;
+      cardButton.focus();
+    },
+
+    /** Everything around the current puzzle. Without a goal, only the panels remain. */
+    showPuzzle(goal: string | undefined, mouse: Player, isTogether: boolean) {
+      const isPlaying = goal !== undefined;
+      objective.hidden = !isPlaying;
+      tools.hidden = !isPlaying;
+      answer.hidden = !isPlaying || isTogether;
+      together.hidden = !isPlaying || !isTogether;
+      find('#goal').textContent = goal ?? '';
+      find('#mouse').textContent = SCREENS.mouse(mouse);
+    },
+
+    showAnswer(hold: Hold, status: AnswerStatus) {
+      updateHold(hold, SCREENS.answer[status] || undefined);
+      find('#answer p').textContent = SCREENS.answer[status];
+    },
+
+    showHints(shown: readonly string[]) {
+      find('#hints ol').replaceChildren(...shown.map((text, i) => {
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        name.textContent = SCREENS.hints.names[i] ?? '';
+        item.append(name, ' ', text);
+        return item;
+      }));
+      const ask = SCREENS.hints.ask[shown.length];
+      nextHint.hidden = ask === undefined;
+      nextHint.textContent = ask ?? '';
+    },
+
+    showSound(isOn: boolean) {
+      find('#sound').textContent = isOn ? SCREENS.soundOn : SCREENS.soundOff;
+    },
+  };
+}
