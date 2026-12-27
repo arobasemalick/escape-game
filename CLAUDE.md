@@ -16,10 +16,20 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - Tout le code est en anglais : fichiers, identifiants, commentaires, scripts, tests, commits. Le français est réservé aux textes des joueurs, aux documents et aux échanges.
 - Logique de l'énigme : tests d'abord.
 - Commiter seulement sur demande.
-- **Anti-spoiler** : avec un contenu caché, le test de partie complète ne produit ni capture, ni vidéo, ni trace, ni relevé de page, même en cas d'échec. Les images du cabinet ouvert sont réservées à `EXAMPLE_GAME`.
 - Mettre `PLAN.md` à jour à la fin de chaque jalon.
 - Terminer par un bilan de 10 lignes maximum : ce qui marche, ce que l'utilisateur doit vérifier, la décision attendue.
 - Expliquer en une phrase chaque notion nouvelle : l'utilisateur découvre Three.js, les hooks et le lint.
+
+## Anti-spoiler
+L'utilisateur va jouer : il ne doit connaître ni les énigmes, ni les solutions, ni les carnets.
+- Énigmes, solutions et carnets sont créés dans une session séparée. L'utilisateur n'en lit que le bilan.
+- Ils vivent dans un dossier dédié, encodés pour ne pas être lisibles d'un coup d'œil.
+- Rien sur leur contenu dans les réponses, les questions, les plans, les commits, les noms de fichiers ou de tests, ni les messages d'erreur.
+- Hors de la session séparée, ne pas ouvrir ni décoder ce dossier. Si un contenu apparaît par accident, ne pas le répéter.
+- Tests : ni capture, ni vidéo, ni trace, ni relevé de page, même en cas d'échec. Seulement des booléens ou des nombres dans `expect`.
+- Les images du cabinet ouvert sont réservées à `EXAMPLE_GAME`.
+- `playtests/*-spoilers.json` contient la solution : ne pas l'ouvrir ni le citer pour une vraie énigme.
+- Exception : l'énigme d'exemple (`EXAMPLE_GAME`) est connue de l'utilisateur et ne figure pas dans le jeu final.
 
 ## Pièges rencontrés
 - **TypeScript** : rester en 6.0, `typescript-eslint` refuse la version 7.
@@ -31,5 +41,4 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - **Images** : toujours regarder les captures. Lint et tests ne voient pas un objet mal placé.
 - **Nommage des tests** : Vitest lance `tests/**/*.test.ts`. Nommer ceux de Playwright `*.spec.ts`.
 - **Codex cache des outils** : terminal désactivé, il garde un `exec` JavaScript, déclaré dans `input` et non dans `tools`. Il ne démarre pas, car `codex-code-mode-host` n'est pas dans la boîte. À revérifier avec `proof` après une mise à jour de Codex.
-- **`playtests/*-spoilers.json`** : les échanges bruts contiennent la solution. Ne pas les ouvrir ni les citer pour une vraie énigme.
 - **`.idea/` et `references/`** : ne pas les commiter.

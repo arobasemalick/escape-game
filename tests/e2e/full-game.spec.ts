@@ -157,6 +157,19 @@ test('one key alone, or keys held elsewhere, do nothing', async ({ page }) => {
   expect(await heldKeys(page)).toBe(0);
 });
 
+test('hovering half a dial shows both of its arrows, and no other', async ({ page }) => {
+  await enter(page);
+  await goToCabinet(page);
+  const visibleArrows = () => page.locator('.hotspot').evaluateAll((zones) =>
+    zones.flatMap((zone, i) => (Number(getComputedStyle(zone, '::after').opacity) > 0.4 ? [i] : [])).join());
+  // Zones 4 and 5 are the two halves of the third dial.
+  for (const half of [4, 5]) {
+    await page.hover(`.hotspot >> nth=${half}`);
+    await page.waitForTimeout(300);
+    expect((await visibleArrows()) === '4,5').toBe(true);
+  }
+});
+
 test('losing the focus releases both keys', async ({ page }) => {
   await enter(page);
   await goToCabinet(page);
