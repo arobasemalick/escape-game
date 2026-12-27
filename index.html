@@ -4,15 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/hud.css" />
     <title>Le manoir</title>
-    <style>
-      html, body { margin: 0; height: 100%; background: #050706; overflow: hidden; }
-      canvas { display: block; width: 100%; height: 100%; }
-      #perf { position: fixed; top: 1vh; left: 1vh; font: 3vh/1.3 monospace; color: #e9c983; }
-    </style>
   </head>
   <body>
     <canvas id="scene"></canvas>
+    <div id="hotspots"></div>
+    <p id="caption"></p>
+    <button id="back" type="button" hidden></button>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

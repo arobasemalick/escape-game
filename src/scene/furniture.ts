@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import type { Stopper } from '../game/content.ts';
+import type { Liqueur, Stopper } from '../game/content.ts';
 import { createGlass, createLiqueur, type Materials } from './materials.ts';
 import { seededRandom } from './patterns.ts';
-import { createBox, createCushion, createMolding, createSolid, createTurned, placeAt } from './shapes.ts';
+import { createBox, createCushion, createSolid, createTurned, placeAt } from './shapes.ts';
 
 function createRing(radius: number, thickness: number, material: THREE.Material, segments = 64): THREE.Mesh {
   return createSolid(new THREE.TorusGeometry(radius, thickness, 8, segments), material);
@@ -114,7 +114,7 @@ function createStopper(shape: Stopper, material: THREE.Material): THREE.Object3D
   }
 }
 
-export function createDecanter(color: string, shape: Stopper, m: Materials, opacity = 0.92): THREE.Group {
+export function createDecanter(liqueur: Liqueur, stopper: Stopper, m: Materials): THREE.Group {
   const group = new THREE.Group();
   const facets = 10;
   const glass = createTurned(
@@ -125,58 +125,12 @@ export function createDecanter(color: string, shape: Stopper, m: Materials, opac
   glass.renderOrder = 1;
   const content = createTurned(
     [[0, 0.012], [0.066, 0.012], [0.066, 0.106], [0.055, 0.132], [0, 0.132]],
-    createLiqueur(color, opacity), facets,
+    createLiqueur(liqueur), facets,
   );
   // The holder keeps the stopper's own offset, which places its base at y = 0.
-  const stopperHolder = new THREE.Group().add(createStopper(shape, m.brass));
+  const stopperHolder = new THREE.Group().add(createStopper(stopper, m.brass));
   group.add(content, glass, placeAt(stopperHolder, 0, 0.25, 0));
   group.add(placeAt(createSolid(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 32), m.brass), 0, 0.246, 0));
-  return group;
-}
-
-/** Liqueur cabinet: black lacquer, stepped top and brass rays. */
-export function createCabinet(m: Materials): THREE.Group {
-  const group = new THREE.Group();
-  const [width, height, depth] = [1.2, 1.12, 0.46];
-  const legHeight = 0.14;
-  for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    const leg = createBox(0.055, legHeight, 0.055, m.brass);
-    group.add(placeAt(leg, x * (width / 2 - 0.08), legHeight / 2, z * (depth / 2 - 0.07)));
-  }
-  group.add(placeAt(createBox(width, height, depth, m.lacquer, 0.02), 0, legHeight + height / 2, 0));
-  group.add(placeAt(createBox(width + 0.012, 0.014, depth + 0.012, m.brass), 0, legHeight + 0.045, 0));
-  // Stepped top
-  const top = legHeight + height;
-  group.add(placeAt(createBox(width - 0.12, 0.05, depth - 0.07, m.lacquer, 0.01), 0, top + 0.025, 0));
-  group.add(placeAt(createBox(width - 0.24, 0.05, depth - 0.14, m.lacquer, 0.01), 0, top + 0.075, 0));
-  group.add(placeAt(createBox(width - 0.115, 0.007, depth - 0.065, m.brass), 0, top + 0.05, 0));
-
-  // Front: inlaid brass half sun shared by the two doors
-  const frontZ = depth / 2 + 0.003;
-  const [doorsWidth, doorsBottom, doorsHeight] = [width - 0.14, legHeight + 0.1, 0.62];
-  const doorsCenter = doorsBottom + doorsHeight / 2;
-  const doorsTrim = createMolding(doorsWidth, doorsHeight, [[0, 0], [0, 0.008], [0.012, 0.008], [0.012, 0]], m.brass);
-  group.add(placeAt(doorsTrim, 0, doorsCenter, frontZ - 0.002));
-  const rays = 14;
-  const rayStart = 0.13;
-  for (let i = 1; i < rays; i++) {
-    const angle = -Math.PI / 2 + (i / rays) * Math.PI;
-    const toTop = doorsHeight / Math.max(Math.cos(angle), 1e-3);
-    const toSide = doorsWidth / 2 / Math.max(Math.abs(Math.sin(angle)), 1e-3);
-    const rayEnd = Math.min(toTop, toSide) - 0.012;
-    const ray = createBox(0.007, rayEnd - rayStart, 0.006, m.brass);
-    ray.rotation.z = -angle;
-    const middle = (rayEnd + rayStart) / 2;
-    group.add(placeAt(ray, Math.sin(angle) * middle, doorsBottom + Math.cos(angle) * middle, frontZ));
-  }
-  for (const radius of [0.13, 0.1]) {
-    const arc = createSolid(new THREE.TorusGeometry(radius, 0.005, 8, 48, Math.PI), m.brass);
-    group.add(placeAt(arc, 0, doorsBottom + 0.004, frontZ));
-  }
-  group.add(placeAt(createBox(0.004, doorsHeight, 0.004, m.brass), 0, doorsCenter, frontZ));
-  // Brass plate above the doors
-  const plate = createBox(doorsWidth, 0.2, 0.012, m.dullBrass, 0.004);
-  group.add(placeAt(plate, 0, doorsBottom + doorsHeight + 0.14, frontZ));
   return group;
 }
 

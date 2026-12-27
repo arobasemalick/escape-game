@@ -273,3 +273,17 @@ export function liqueurGradient(): THREE.CanvasTexture {
     ctx.fillRect(0, 0, 8, 128);
   });
 }
+
+/** Dial face: a gold symbol on black enamel, drawn from the same outline as in the notebooks. */
+export function symbolPattern(path: string): THREE.CanvasTexture {
+  return createTexture(256, 256, (ctx) => {
+    ctx.fillStyle = '#0a0c0b';
+    ctx.fillRect(0, 0, 256, 256);
+    // The outline is drawn in a 100 × 100 square, which must fit inside the round face.
+    ctx.translate(128, 128);
+    ctx.scale(1.9, 1.9);
+    ctx.translate(-50, -50);
+    ctx.fillStyle = '#f0c983';
+    ctx.fill(new Path2D(path), 'evenodd');
+  });
+}

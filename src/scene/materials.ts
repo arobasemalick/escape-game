@@ -4,6 +4,8 @@
 //  - clearcoat: a layer of varnish on top;
 //  - sheen: the soft glow of velvet at grazing angles.
 import * as THREE from 'three';
+import { SYMBOL_PATHS } from '../art/icons.ts';
+import { SYMBOLS, type DialSymbol, type Liqueur } from '../game/content.ts';
 import {
   fanPattern,
   liqueurGradient,
@@ -11,6 +13,7 @@ import {
   noisePattern,
   parquetPattern,
   rugPattern,
+  symbolPattern,
   wallpaperPattern,
   woodPattern,
 } from './patterns.ts';
@@ -139,10 +142,20 @@ export function createGlass(): THREE.MeshPhysicalMaterial {
   );
 }
 
+const LIQUEUR_LOOKS: Record<Liqueur, { readonly color: string; readonly opacity: number }> = {
+  green: { color: '#0f6b33', opacity: 0.92 },
+  amber: { color: '#c4620a', opacity: 0.92 },
+  red: { color: '#8c0d14', opacity: 0.92 },
+  blue: { color: '#123f8f', opacity: 0.92 },
+  violet: { color: '#54207a', opacity: 0.92 },
+  clear: { color: '#8fa09a', opacity: 0.4 },
+};
+
 const liqueurGlow = liqueurGradient();
 
 /** Liqueur: bright in the center and at the bottom, dark at the edges, as if lit from behind. */
-export function createLiqueur(color: string, opacity: number): THREE.MeshPhysicalMaterial {
+export function createLiqueur(liqueur: Liqueur): THREE.MeshPhysicalMaterial {
+  const { color, opacity } = LIQUEUR_LOOKS[liqueur];
   return varyWithAngle(
     new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(color).multiplyScalar(0.3),
@@ -156,4 +169,24 @@ export function createLiqueur(color: string, opacity: number): THREE.MeshPhysica
     }),
     'totalEmissiveRadiance *= mix(0.12, 1.0, pow(facing, 2.2));',
   );
+}
+
+/** Enamel faces of the dials. They glow faintly, so the symbols stay readable from the sofa. */
+export function createDialFaces(): Record<DialSymbol, THREE.MeshPhysicalMaterial> {
+  const createFace = (symbol: DialSymbol) => {
+    const pattern = symbolPattern(SYMBOL_PATHS[symbol]);
+    return new THREE.MeshPhysicalMaterial({
+      map: pattern,
+      emissive: '#ffffff',
+      emissiveMap: pattern,
+      emissiveIntensity: 0.3,
+      roughness: 0.4,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.15,
+    });
+  };
+  return Object.fromEntries(SYMBOLS.map((symbol) => [symbol, createFace(symbol)])) as Record<
+    DialSymbol,
+    THREE.MeshPhysicalMaterial
+  >;
 }

@@ -14,18 +14,24 @@ const browser = await chromium.launch({
 });
 try {
   await Promise.all(
-    ['room', 'decanters'].map(async (view) => {
+    [
+      ['room', 'view=room'],
+      ['decanters', 'view=decanters'],
+      ['cabinet', 'view=cabinet'],
+      // Shows the solution: the page only allows it with the example game.
+      ['cabinet-open', 'view=cabinet&open'],
+    ].map(async ([name, query]) => {
       const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
       page.on('console', (message) => {
         // Reading pixels back for a screenshot always triggers this harmless driver warning.
         if (message.text().includes('GPU stall due to ReadPixels')) return;
-        if (message.type() === 'error' || message.type() === 'warning') console.log(`[${view}] ${message.text()}`);
+        if (message.type() === 'error' || message.type() === 'warning') console.log(`[${name}] ${message.text()}`);
       });
-      page.on('pageerror', (error) => console.log(`[${view}] ${error.message}`));
-      await page.goto(`http://localhost:${PORT}/?still&view=${view}`);
+      page.on('pageerror', (error) => console.log(`[${name}] ${error.message}`));
+      await page.goto(`http://localhost:${PORT}/?still&${query}`);
       await page.waitForSelector('body[data-ready]', { timeout: 60_000 });
-      await page.screenshot({ path: `screenshots/${view}.png` });
-      console.log(`screenshots/${view}.png`);
+      await page.screenshot({ path: `screenshots/${name}.png` });
+      console.log(`screenshots/${name}.png`);
     }),
   );
 } finally {

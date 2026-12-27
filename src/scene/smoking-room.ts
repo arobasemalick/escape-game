@@ -1,25 +1,20 @@
 // Puts the scene together: room, furniture and lights.
 import * as THREE from 'three';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import type { Stopper } from '../game/content.ts';
+import type { DialSymbol, GameContent } from '../game/content.ts';
 import {
   createArmchair,
-  createCabinet,
   createConsoleTable,
   createDecanter,
   createPlant,
   createSconce,
   createTableLamp,
 } from './furniture.ts';
+import { createCabinet } from './cabinet.ts';
 import { createMaterials } from './materials.ts';
 import { createRoom } from './room.ts';
 import { placeAt } from './shapes.ts';
 import { createWindow } from './window.ts';
-
-const DECANTERS: readonly (readonly [color: string, stopper: Stopper, opacity?: number])[] = [
-  ['#0f6b33', 'needle'], ['#c4620a', 'cube'], ['#8c0d14', 'ball'],
-  ['#123f8f', 'pyramid'], ['#54207a', 'crown'], ['#8fa09a', 'clover', 0.4],
-];
 
 const WARM_LIGHT = '#ffc88f';
 
@@ -38,7 +33,7 @@ function createBulb(intensity: number, range: number, castShadow: boolean): THRE
   return light;
 }
 
-export function createSmokingRoom() {
+export function createSmokingRoom(content: GameContent, dials: readonly DialSymbol[]) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#050706');
   const m = createMaterials();
@@ -52,10 +47,13 @@ export function createSmokingRoom() {
     scene.add(placeAt(object, x, y, z));
   };
   add(createConsoleTable(m), 0, 0, 0.34);
-  DECANTERS.forEach(([color, stopper, opacity], i) => {
-    add(createDecanter(color, stopper, m, opacity), -0.7 + i * 0.28, 0.84, 0.36);
+  const decanters = content.decanters.map(({ liqueur, stopper }, i) => {
+    const object = createDecanter(liqueur, stopper, m);
+    add(object, -0.7 + i * 0.28, 0.84, 0.36);
+    return { liqueur, object };
   });
-  add(createCabinet(m), 2.52, 0, 0.36);
+  const cabinet = createCabinet(content, dials, m);
+  add(cabinet.group, 2.52, 0, 0.36);
   add(createTableLamp(m), 2.52, 1.36, 0.34);
   add(createArmchair(m), -1.75, 0.014, 1.7, 0.6);
   add(createPlant(m), -3.0, 0, 0.95, 0.4);
@@ -92,5 +90,14 @@ export function createSmokingRoom() {
   nightLight.lookAt(-1.6, 0.6, 4);
   scene.add(nightLight);
 
-  return { scene, animate: window.animate };
+  return {
+    scene,
+    decanters,
+    cabinet,
+    /** Takes the current time and the time since the last image, in seconds. Returns true when shadows must be computed again. */
+    animate: (seconds: number, elapsed: number): boolean => {
+      window.animate(seconds);
+      return cabinet.animate(elapsed);
+    },
+  };
 }
