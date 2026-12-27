@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { EXAMPLE_GAME } from './game/example.ts';
+import { createSound } from './audio/sound.ts';
 import { GAME } from './game/selected.ts';
 import { createGame, step, type GameAction } from './game/rules.ts';
 import { createSmokingRoom } from './scene/smoking-room.ts';
@@ -68,8 +69,12 @@ function dispatch(action: GameAction) {
   if (action.type === 'turn') {
     justFailed = false;
     cabinet.showDials(state.dials);
+    sound.play('turn');
   }
-  if (state.failedAttempts > previous.failedAttempts) justFailed = true;
+  if (state.failedAttempts > previous.failedAttempts) {
+    justFailed = true;
+    sound.play('refuse');
+  }
   hud.update(state, justFailed);
   // A win opens the cabinet whatever the content is.
   if (state.phase === 'open' && previous.phase !== 'open') win();
@@ -78,6 +83,7 @@ function dispatch(action: GameAction) {
 function win() {
   hideControls();
   cabinet.open();
+  sound.play('open');
 }
 
 const boxOf = (...objects: THREE.Object3D[]) => {
@@ -127,8 +133,19 @@ const hotspots = createHotspotLayer(find('#hotspots'), find('#caption'));
 const backButton = find<HTMLButtonElement>('#back');
 backButton.textContent = MESSAGES.back;
 
+const sound = createSound();
+const soundButton = find<HTMLButtonElement>('#sound');
+soundButton.textContent = MESSAGES.soundOn;
+soundButton.addEventListener('click', () => {
+  soundButton.textContent = sound.toggle() ? MESSAGES.soundOff : MESSAGES.soundOn;
+});
+
 const hud = createHud(find('#hud'), {
-  onStart: showControls,
+  onStart: () => {
+    sound.start();
+    soundButton.hidden = false;
+    showControls();
+  },
   // Starting from a fresh page is the surest way to reset everything.
   onReplay: () => location.reload(),
 });

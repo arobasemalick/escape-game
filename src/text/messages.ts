@@ -7,6 +7,8 @@ const KEYS: Record<Player, string> = { 1: 'S', 2: 'L' };
 
 export const MESSAGES = {
   back: 'Retour',
+  soundOn: 'Son : oui',
+  soundOff: 'Son : non',
   decanters: 'Les carafes',
   cabinet: 'Le cabinet à liqueurs',
   liqueur: (liqueur: Liqueur) => `Liqueur ${LIQUEUR_LABELS[liqueur]}`,
@@ -34,5 +36,6 @@ export const MESSAGES = {
     title: 'Le service est servi',
     texts: ['Cinq verres, dans l’ordre du protocole. Le cabinet vous fait enfin confiance.', 'Il est bien le seul.'],
     replay: 'Rejouer',
+    credit: 'Musique : Gnossienne nº 1 d’Erik Satie, par La Pianista (CC BY-SA 3.0)',
   },
 } as const;

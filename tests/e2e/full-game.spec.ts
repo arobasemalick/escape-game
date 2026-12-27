@@ -148,3 +148,21 @@ test('losing the focus releases both keys', async ({ page }) => {
   await page.waitForTimeout(LONG_ENOUGH);
   expect(await isOpen(page)).toBe(false);
 });
+
+test('the music starts with the game, and the sound can be turned off', async ({ page }) => {
+  let warnings = 0;
+  page.on('console', (message) => {
+    if (message.text().includes('Music could not start')) warnings++;
+  });
+  await page.goto('/');
+  expect(await page.locator('audio').count()).toBe(0);
+  await page.click('#start');
+  await page.waitForFunction(() => (document.querySelector('audio')?.currentTime ?? 0) > 0.2);
+  expect(warnings).toBe(0);
+  const label = () => page.textContent('#sound');
+  const before = await label();
+  await page.click('#sound');
+  expect((await label()) === before).toBe(false);
+  await page.click('#sound');
+  expect((await label()) === before).toBe(true);
+});

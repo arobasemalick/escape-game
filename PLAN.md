@@ -8,11 +8,14 @@ Le cahier des charges est dans `SPEC.md`. Ici : où on en est, et pourquoi.
 - [x] **2. Énigme et carnets** : règles testées sans affichage, deux PDF validés
 - [ ] **3. Jouable**
   - [x] Partie A : contenu du jeu affiché en 3D, cabinet creux avec portes, cadrans, trois vues, caméra, clics → *arrêt : essai des cadrans, des clics et de la caméra*
-  - [ ] Partie B : touches S et L, textes, ouverture et fin, son, test Playwright → *arrêt : essai de la version connue*
+  - [x] Partie B : touches S et L, textes, ouverture et fin, son, test Playwright → *arrêt : essai de la version connue*
 - [ ] **4. Variante cachée** : `npm run trial`, puis `?game=trial` → *arrêt : essai à deux*
 
 ## Prochaine action
-Partie B : il reste le son, en vérifiant d'abord la licence du piano.
+Attendre l'essai complet de la version connue. S'il est validé, cocher le jalon 3 et passer au jalon 4 :
+1. `npm run trial` tire une variante au hasard, l'encode dans `public/trial.dat` et imprime ses deux carnets ;
+2. `src/game/selected.ts` choisit la variante avec `?game=trial` ;
+3. le test de partie complète la joue aussi, sans rien enregistrer ni afficher.
 
 ## Décisions
 | Décision | Raison |
@@ -33,7 +36,7 @@ Partie B : il reste le son, en vérifiant d'abord la licence du piano.
 | Contenu joué choisi dans `src/game/selected.ts` | Les tests remplacent ce fichier ; le jalon 4 y branchera la variante |
 | « Rejouer » recharge la page | Le moyen le plus sûr de tout remettre à zéro |
 | Variante tirée au hasard par un script | Aucune conversation n'en voit le contenu |
-| Son : *Gnossiennes* de Satie (Wikimedia Commons, La Pianista), pluie synthétisée | Annoncées domaine public ; à noter dans `CREDITS.md` |
+| Son : *Gnossienne nº 1* de Satie par La Pianista ; pluie et effets synthétisés | Œuvre du domaine public, interprétation sous CC BY-SA 3.0 : auteur cité à l'écran de fin et dans `CREDITS.md` |
 | Performances : rien au-dessus de 30 images/s | Mesuré vers 52 ; le jeu se jouera dans Brave |
 
 ## À surveiller
@@ -42,4 +45,6 @@ Partie B : il reste le son, en vérifiant d'abord la licence du piano.
 - **Signes sans nom à l'écran** : chacun doit être reconnaissable seul. Couleur de la liqueur écrite au survol.
 - **Fauteuil** : il ne doit masquer aucun objet cliquable.
 - **Variante cachée** : un `expect` qui échoue affiche les valeurs comparées. Ne tester que des booléens ou des nombres.
+- **Volumes** : réglés par la mesure, à valider à l'oreille. Réglages dans `LEVELS` (`src/audio/sound.ts`).
+- **Une seule musique** : 3 min 38 en boucle, trop court pour une partie de 45 à 60 minutes.
 - **Passage de la souris** : impossible à valider avec une seule pièce.

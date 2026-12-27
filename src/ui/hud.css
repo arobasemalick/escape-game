@@ -23,18 +23,20 @@ button.hotspot { cursor: pointer; }
 .hotspot[data-arrow='left']::after { left: 0.9vh; transform: translateY(-50%) rotate(-135deg); }
 .hotspot[data-arrow]:hover::after, .hotspot[data-arrow]:focus-visible::after { opacity: 1; }
 
-#caption, #back, #hud { font-family: 'Josefin Sans', sans-serif; font-weight: 600; color: #f3e6cb; }
+#caption, #back, #sound, #hud { font-family: 'Josefin Sans', sans-serif; font-weight: 600; color: #f3e6cb; }
 #caption {
   position: fixed; bottom: 5vh; left: 50%; margin: 0; transform: translateX(-50%); padding: 1.6vh 3.5vh 1.1vh;
   font-size: 4vh; line-height: 1.2; background: #0a2a22e6; border: 0.2vh solid #c79a58; pointer-events: none;
 }
 #caption:empty { display: none; }
-#back, .panel button {
+#back, #sound, .panel button {
   padding: 1.6vh 3vh 1.1vh; font: inherit; font-size: 3.4vh; font-weight: 600; line-height: 1.2; color: #f3e6cb;
   background: #0a2a22e6; border: 0.2vh solid #c79a58; cursor: pointer;
 }
-#back { position: fixed; bottom: 5vh; left: 5vh; font-family: 'Josefin Sans', sans-serif; }
-#back:hover, #back:focus-visible, .panel button:hover, .panel button:focus-visible { background: #c79a58; color: #0a2a22; outline: none; }
+#back, #sound { position: fixed; font-family: 'Josefin Sans', sans-serif; }
+#back { bottom: 5vh; left: 5vh; }
+#sound { bottom: 5vh; right: 5vh; }
+#back:hover, #back:focus-visible, #sound:hover, #sound:focus-visible, .panel button:hover, .panel button:focus-visible { background: #c79a58; color: #0a2a22; outline: none; }
 
 #hud { font-size: 3.4vh; line-height: 1.35; }
 #hud p { margin: 0 0 1.6vh; font-weight: 400; text-wrap: balance; }
@@ -46,6 +48,7 @@ button.hotspot { cursor: pointer; }
 /* Above the doors, so that the glasses stay visible. */
 #ending { position: fixed; top: 4vh; left: 50%; transform: translateX(-50%); width: max-content; max-width: 130vh; padding-block: 3vh 3.5vh; }
 #ending h1 { font-size: 6vh; }
+#hud .credit { margin: 1.8vh 0 0; font-size: 3vh; color: #cdbd9c; }
 
 /* Held keys: one badge per player, and a gauge that fills while both are held. */
 #hold {

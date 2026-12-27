@@ -33,6 +33,7 @@ export function createHud(root: HTMLElement, actions: { readonly onStart: () => 
       <h1>${MESSAGES.ending.title}</h1>
       ${paragraphs(MESSAGES.ending.texts)}
       <button id="replay" type="button">${MESSAGES.ending.replay}</button>
+      <p class="credit">${MESSAGES.ending.credit}</p>
     </section>`;
 
   const find = <T extends HTMLElement>(selector: string): T => {
