@@ -8,31 +8,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import type { Player } from '../src/game/rules.ts';
+import type { Puzzle, Slot as GameSlot } from '../src/game/campaign.ts';
+import type { Player } from '../src/game/hold.ts';
 
 const VAULT = join(import.meta.dirname, '../vault');
 const OPEN = join(VAULT, 'open');
 
-/** One value the players must set. A path is a list of squares, in one slot. */
-export interface Slot {
+export interface Slot extends GameSlot {
   readonly label: string;
-  /** Accepted values. Empty: free text. */
-  readonly options: readonly string[];
 }
 
-export interface SecretPuzzle {
-  readonly place: 1 | 2 | 3;
+export interface SecretPuzzle extends Puzzle {
   /** From 1 (easy) to 5. */
   readonly difficulty: number;
-  /** Both players hold their key to confirm. */
-  readonly together: boolean;
   readonly objective: string;
   /** What the screen shows, in words. */
   readonly screen: string;
   readonly slots: readonly Slot[];
-  readonly solution: readonly string[];
-  /** Direction, then method, then solution. */
-  readonly hints: readonly [string, string, string];
 }
 
 /** Results of the checks on one puzzle: only numbers and booleans, so that a failing test reveals nothing. */

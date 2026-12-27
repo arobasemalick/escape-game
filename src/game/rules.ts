@@ -4,40 +4,27 @@
 // modifying the previous one. The 3D scene will only display the state and send actions,
 // which is why a test can finish the game without any display.
 import { SYMBOLS, type DialSymbol, type GameContent } from './content.ts';
+import { NO_HOLD, isHeldLongEnough, refuseHold, stepHold, type Hold, type HoldAction } from './hold.ts';
 
-/** How long both players must hold their key together. */
-export const HOLD_MS = 2000;
+export { HOLD_MS, type Player } from './hold.ts';
 
-export type Player = 1 | 2;
-
-export interface GameState {
+export interface GameState extends Hold {
   readonly phase: 'locked' | 'open';
   /** Symbol shown by each dial, from left to right. */
   readonly dials: readonly DialSymbol[];
-  /** Players currently holding their key. */
-  readonly holding: Readonly<Record<Player, boolean>>;
-  /** Time spent with both keys held. */
-  readonly heldMs: number;
-  /** After a failure, true until both keys are released. */
-  readonly mustRelease: boolean;
   readonly failedAttempts: number;
 }
 
 export type GameAction =
   | { readonly type: 'turn'; readonly dial: number; readonly direction: 1 | -1 }
-  | { readonly type: 'press'; readonly player: Player }
-  | { readonly type: 'release'; readonly player: Player }
-  /** Time goes by. The caller measures it, so tests do not have to wait for real. */
-  | { readonly type: 'wait'; readonly ms: number };
+  | HoldAction;
 
 export function createGame(content: GameContent): GameState {
   return {
+    ...NO_HOLD,
     phase: 'locked',
     // The last symbol everywhere: a neutral position that gives nothing away.
     dials: content.service.map(() => SYMBOLS[SYMBOLS.length - 1] ?? SYMBOLS[0]),
-    holding: { 1: false, 2: false },
-    heldMs: 0,
-    mustRelease: false,
     failedAttempts: 0,
   };
 }
@@ -54,18 +41,9 @@ export function solutionOf(content: GameContent): DialSymbol[] {
 
 export function step(content: GameContent, state: GameState, action: GameAction): GameState {
   if (state.phase === 'open') return state;
-  switch (action.type) {
-    case 'turn':
-      return turnDial(state, action.dial, action.direction);
-    case 'press':
-      return { ...state, holding: { ...state.holding, [action.player]: true } };
-    case 'release': {
-      const holding = { ...state.holding, [action.player]: false };
-      return { ...state, holding, heldMs: 0, mustRelease: state.mustRelease && (holding[1] || holding[2]) };
-    }
-    case 'wait':
-      return hold(content, state, action.ms);
-  }
+  if (action.type === 'turn') return turnDial(state, action.dial, action.direction);
+  const held = stepHold(state, action);
+  return isHeldLongEnough(held) ? confirm(content, held) : held;
 }
 
 function turnDial(state: GameState, dial: number, direction: 1 | -1): GameState {
@@ -75,11 +53,8 @@ function turnDial(state: GameState, dial: number, direction: 1 | -1): GameState 
   return { ...state, dials: state.dials.with(dial, next), heldMs: 0 };
 }
 
-function hold(content: GameContent, state: GameState, ms: number): GameState {
-  if (!state.holding[1] || !state.holding[2] || state.mustRelease) return state;
-  const heldMs = state.heldMs + ms;
-  if (heldMs < HOLD_MS) return { ...state, heldMs };
+function confirm(content: GameContent, state: GameState): GameState {
   const solution = solutionOf(content);
-  if (state.dials.every((symbol, i) => symbol === solution[i])) return { ...state, phase: 'open', heldMs: HOLD_MS };
-  return { ...state, heldMs: 0, mustRelease: true, failedAttempts: state.failedAttempts + 1 };
+  if (state.dials.every((symbol, i) => symbol === solution[i])) return { ...state, phase: 'open' };
+  return refuseHold({ ...state, failedAttempts: state.failedAttempts + 1 });
 }

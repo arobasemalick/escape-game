@@ -27,10 +27,18 @@ Branche `story-and-puzzles`.
 - [x] **5. Testeurs en texte seul** : avec les deux carnets, 7 énigmes sur 7 résolues sans un refus ; avec un seul carnet, 14 échecs voulus sur 14 après 10 essais. Trois tours : une énigme refaite, une autre resserrée. Environ 2,6 millions de jetons
 
 ## Étape 3 : jeu complet
-À détailler après l'étape 2 : trois lieux en 3D, indices, sauvegarde, passage de la souris, puis testeurs à l'aveugle.
+- [x] **1. Logique du jeu entier** : enchaînement des énigmes, indices, sauvegarde, passage de la souris, sans affichage (`src/game/campaign.ts`). Un test termine les 7 énigmes
+- [ ] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. Montrés avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
+- [ ] **3. Premier lieu**, en secret → *arrêt : bilan sans contenu*
+- [ ] **4. Deuxième lieu**, en secret → *arrêt : bilan sans contenu*
+- [ ] **5. Troisième lieu et fin**, en secret → *arrêt : bilan sans contenu*
+- [ ] **6. Son** : plusieurs musiques libres, bruitages → *arrêt : l'utilisateur valide à l'oreille, hors du jeu*
+- [ ] **7. Testeurs à l'aveugle** : parties à deux et seul, corrections, vérification de l'aspect des lieux → *arrêt : bilan sans contenu*
+
+Les jalons 3 à 5 et 7 se font dans la session secrète. Le jalon 7 demande d'abord de masquer les remarques des testeurs dans les bilans.
 
 ## Prochaine action
-Découper l'étape 3 en jalons. Les lieux et les énigmes sont codés et validés dans la session secrète ; l'utilisateur ne lit que des bilans sans contenu.
+Jalon 2 : les écrans communs, avec un contenu factice que l'utilisateur peut regarder.
 
 ## Décisions
 | Décision | Raison |
@@ -65,6 +73,9 @@ Découper l'étape 3 en jalons. Les lieux et les énigmes sont codés et validé
 | Énigmes testées en texte avant la 3D | Corriger un texte coûte moins cher qu'une scène |
 | Un joueur seul ne doit pas gagner en devinant une régularité | Vérifié par des testeurs avec un seul carnet |
 | À l'étape 3, la session secrète valide l'aspect des lieux avec des testeurs Codex | Des captures dévoileraient une partie du jeu à l'utilisateur |
+| Logique du jeu dans un fichier neutre, contenu dans `vault/` | L'utilisateur peut lire et relire le code du jeu sans rien apprendre |
+| Une réponse incomplète ne compte pas comme un essai | C'est un oubli, pas une erreur |
+| Sauvegarde abîmée ou d'une ancienne version : la partie recommence | Mieux qu'un jeu bloqué |
 | `README.md` en anglais, les autres documents en français | Vitrine du dépôt public ; les autres servent au travail |
 | Performances : rien au-dessus de 30 images/s | Mesuré vers 52 ; le jeu se jouera dans Brave |
 

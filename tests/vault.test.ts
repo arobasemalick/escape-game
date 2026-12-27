@@ -1,6 +1,8 @@
 // Checks the secret content without revealing it: only numbers and booleans are compared,
 // and puzzles are named by their number.
 import { describe, expect, test } from 'vitest';
+import { restore, save, startCampaign, stepCampaign, type CampaignAction } from '../src/game/campaign.ts';
+import { HOLD_MS } from '../src/game/hold.ts';
 import { readable } from '../scripts/playtest-text.ts';
 import { readVault } from '../scripts/vault.ts';
 
@@ -66,4 +68,21 @@ describe.each(puzzles.map((_, i) => i + 1))('puzzle %i', (number) => {
 
 test('the notebooks can be read as plain text', () => {
   expect([...notebooks[1], ...notebooks[2]].every((page) => page.includes('<section') && readable(page).length > 40)).toBe(true);
+});
+
+test('the whole game can be finished without any display, even when reloaded before each puzzle', () => {
+  let state = startCampaign(puzzles);
+  let solved = 0;
+  for (const { solution, together } of puzzles) {
+    state = restore(puzzles, save(state)) ?? startCampaign(puzzles);
+    const confirm: CampaignAction[] = together
+      ? [{ type: 'press', player: 1 }, { type: 'press', player: 2 }, { type: 'wait', ms: HOLD_MS }]
+      : [{ type: 'confirm' }];
+    const actions: CampaignAction[] = [...solution.map((value, slot) => ({ type: 'set', slot, value }) as const), ...confirm];
+    for (const action of actions) state = stepCampaign(puzzles, state, action);
+    if (state.phase === 'solved') solved++;
+    state = stepCampaign(puzzles, state, { type: 'continue' });
+  }
+  expect(solved).toBe(puzzles.length);
+  expect(state.phase === 'finished').toBe(true);
 });
