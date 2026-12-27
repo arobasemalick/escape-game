@@ -7,10 +7,12 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run test:e2e` : parties complètes dans un vrai navigateur (peut tourner à côté de `npm run dev`)
 - `npm run screenshots` : captures dans `screenshots/`
-- `npm run notebooks` : carnets PDF dans `notebooks/`
+- `npm run notebooks` : carnets PDF de l'exemple dans `notebooks/` (`-- game` : ceux du vrai jeu, à ne pas ouvrir avant de jouer)
 
 - `npm run playtest -- proof` : preuve que les testeurs Codex ne lisent pas le projet (`npm run dev` doit tourner)
 - `npm run playtest -- control pause duo solo-butler solo-glassmaker` : parties à l'aveugle avec une seule connexion, bilans dans `playtests/`
+- `npm run playtest:text` : énigmes secrètes testées par Codex, en texte seul. Une connexion, puis des tours à écrire dans le fichier annoncé. N'affiche que des nombres.
+- `npm run vault -- open`, `save`, `close` : contenu secret, réservé à la session séparée. Toujours finir par `close`.
 
 ## Règles de travail
 - Tout le code est en anglais : fichiers, identifiants, commentaires, scripts, tests, commits. Le français est réservé aux textes des joueurs, aux documents et aux échanges.
@@ -23,7 +25,7 @@ Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de comm
 ## Anti-spoiler
 L'utilisateur va jouer : il ne doit connaître ni les énigmes, ni les solutions, ni les carnets.
 - Énigmes, solutions et carnets sont créés dans une session séparée. L'utilisateur n'en lit que le bilan.
-- Ils vivent dans un dossier dédié, encodés pour ne pas être lisibles d'un coup d'œil.
+- Ils vivent dans `vault/`, encodés pour ne pas être lisibles d'un coup d'œil.
 - Rien sur leur contenu dans les réponses, les questions, les plans, les commits, les noms de fichiers ou de tests, ni les messages d'erreur.
 - Hors de la session séparée, ne pas ouvrir ni décoder ce dossier. Si un contenu apparaît par accident, ne pas le répéter.
 - Tests : ni capture, ni vidéo, ni trace, ni relevé de page, même en cas d'échec. Seulement des booléens ou des nombres dans `expect`.
