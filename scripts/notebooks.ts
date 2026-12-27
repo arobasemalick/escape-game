@@ -1,26 +1,10 @@
 // Prints the two notebooks of the example game to PDF in notebooks/ (npm run notebooks).
-import { mkdir, readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { EXAMPLE_GAME } from '../src/game/example.ts';
-import { PAGE, notebookHtml } from './notebook-html.ts';
+import { PAGE, notebookFonts, notebookHtml } from './notebook-html.ts';
 
-const require = createRequire(import.meta.url);
-
-/** Embeds a font in the page, so that the PDF does not depend on fonts installed on this computer. */
-async function fontFace(family: string, weight: number, file: string): Promise<string> {
-  const data = await readFile(require.resolve(file), 'base64');
-  return `@font-face { font-family: '${family}'; font-weight: ${weight}; src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
-}
-
-const fontCss = (
-  await Promise.all([
-    fontFace('Limelight', 400, '@fontsource/limelight/files/limelight-latin-400-normal.woff2'),
-    fontFace('Josefin Sans', 400, '@fontsource/josefin-sans/files/josefin-sans-latin-400-normal.woff2'),
-    fontFace('Josefin Sans', 600, '@fontsource/josefin-sans/files/josefin-sans-latin-600-normal.woff2'),
-  ])
-).join('\n');
-
+const fontCss = await notebookFonts();
 await mkdir('notebooks', { recursive: true });
 const browser = await chromium.launch();
 try {

@@ -1,9 +1,26 @@
 // Builds the HTML of a player's notebook. notebooks.ts then prints it to PDF.
 // One <section> per page, sized like a phone screen so that nobody has to zoom.
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { STOPPER_PATHS, SYMBOL_PATHS } from '../src/art/icons.ts';
 import { STOPPERS, type GameContent, type Guest, type Stopper } from '../src/game/content.ts';
 import type { Player } from '../src/game/rules.ts';
 import { GUEST_LABELS, LIQUEUR_LABELS, STOPPER_LABELS, SYMBOL_LABELS } from '../src/text/labels.ts';
+
+const require = createRequire(import.meta.url);
+
+/** Embeds a font in the page, so that the PDF does not depend on fonts installed on this computer. */
+async function fontFace(family: string, weight: number, file: string): Promise<string> {
+  const data = await readFile(require.resolve(file), 'base64');
+  return `@font-face { font-family: '${family}'; font-weight: ${weight}; src: url(data:font/woff2;base64,${data}) format('woff2'); }`;
+}
+
+export const notebookFonts = async () =>
+  (await Promise.all([
+    fontFace('Limelight', 400, '@fontsource/limelight/files/limelight-latin-400-normal.woff2'),
+    fontFace('Josefin Sans', 400, '@fontsource/josefin-sans/files/josefin-sans-latin-400-normal.woff2'),
+    fontFace('Josefin Sans', 600, '@fontsource/josefin-sans/files/josefin-sans-latin-600-normal.woff2'),
+  ])).join('\n');
 
 export const PAGE = { widthMm: 90, heightMm: 180 } as const;
 
@@ -62,7 +79,7 @@ function butlerPages(content: GameContent): string {
     <h2>L’ordre du service</h2>
     <p>Monsieur ne plaisante pas avec le protocole. On sert toujours dans cet ordre :</p>
     <ol>${order}</ol>
-    <p>Le cabinet à liqueurs suit la même règle : au premier servi, le premier cadran.</p>
+    <p>Sur son cabinet à liqueurs, Monsieur a voulu un cadran par invité. Il sert de gauche à droite, et n’en démord pas.</p>
   </section>
   <section>
     <h2>Les goûts de chacun</h2>

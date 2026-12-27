@@ -29,6 +29,7 @@ Les deux joueurs découvrent le jeu, y compris le développeur : **il ne doit co
 ## Conception des énigmes
 - **L'objectif du moment est toujours clair à l'écran** : les joueurs savent quoi obtenir sans ouvrir leur carnet. Il leur reste à trouver comment.
 - **Les carnets donnent des faits à recouper, jamais la marche à suivre.**
+- **La solution ne suit jamais un ordre visible à l'écran.**
 - **La difficulté est progressive** : la première énigme est facile.
 
 ## Hors périmètre

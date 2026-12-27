@@ -32,7 +32,21 @@ describe('example game', () => {
   });
 
   test('the solution follows the chain guest, liqueur, stopper, symbol', () => {
-    expect(solutionOf(content)).toEqual(['moon', 'star', 'sun', 'fan', 'star']);
+    expect(solutionOf(content)).toEqual(['feather', 'fan', 'moon', 'chevron', 'fan']);
+  });
+
+  // Otherwise a player alone wins by following what the screen shows, without the other notebook.
+  test.each([
+    ['the symbols of a turning dial', SYMBOLS.length, solutionOf(content).map((symbol) => SYMBOLS.indexOf(symbol))],
+    [
+      'the decanters from left to right', content.decanters.length,
+      content.service.map((served) => content.decanters.findIndex(({ liqueur }) => liqueur === served.liqueur)),
+    ],
+  ])('the solution does not follow the order of %s', (_name, length, positions) => {
+    const steps = positions.slice(1).map((position, i) => position - (positions[i] ?? 0));
+    const areNeighbors = (step: number) => [1, length - 1].includes(Math.abs(step));
+    expect(steps.some(areNeighbors)).toBe(false);
+    expect(steps.every((step) => step >= 0) || steps.every((step) => step <= 0)).toBe(false);
   });
 });
 
