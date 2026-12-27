@@ -209,6 +209,10 @@ export function createCabinet(content: GameContent, dials: readonly DialSymbol[]
     open() {
       opening = true;
     },
+    /** True once the doors have stopped moving. */
+    get isOpen() {
+      return openness === 1;
+    },
     /** Returns true while the doors move: their shadows must then be computed again. */
     animate(elapsed: number): boolean {
       for (const dial of dialObjects) dial.animate(elapsed);
