@@ -10,6 +10,8 @@ export interface Hotspot {
   /** Text shown at the bottom of the screen while hovering. */
   readonly caption?: string;
   readonly arrow?: 'left' | 'right';
+  /** Large arrow, visible without hovering: it leads to another view. */
+  readonly isTurn?: boolean;
   /** Without an action, the zone only reacts to hovering. */
   readonly onClick?: () => void;
 }
@@ -50,11 +52,12 @@ export function createHotspotLayer(layer: HTMLElement, caption: HTMLElement) {
     },
     show(hotspots: readonly Hotspot[], camera: THREE.Camera) {
       setCaption();
-      current = hotspots.map(({ box, label, caption: text, arrow, onClick }) => {
+      current = hotspots.map(({ box, label, caption: text, arrow, isTurn, onClick }) => {
         const element = document.createElement(onClick ? 'button' : 'div');
         element.className = 'hotspot';
         element.ariaLabel = label;
         if (arrow) element.dataset.arrow = arrow;
+        if (isTurn) element.dataset.turn = '';
         if (element instanceof HTMLButtonElement) element.type = 'button';
         else element.role = 'img';
         if (onClick) element.addEventListener('click', onClick);

@@ -36,6 +36,11 @@
 }
 .demo-slot:is(:hover, :focus-visible) { border-color: #ffe3ae; outline: none; }
 
+/* Turning around in a place: arrows that are always visible. */
+.hotspot[data-turn]::after { width: 4vh; height: 4vh; border-width: 0.8vh 0.8vh 0 0; opacity: 0.7; }
+.hotspot[data-turn][data-arrow='left']::after { left: 45%; }
+.hotspot[data-turn][data-arrow='right']::after { right: 45%; }
+
 /* The 3D stage. Its caption takes the place of the note over the answer button: never both at once. */
 #stage #caption { bottom: 14.5vh; padding: 1.4vh 3vh 0.9vh; font-size: 3.2vh; white-space: nowrap; }
 /* Two keys to hold: their panel is taller than the button. */

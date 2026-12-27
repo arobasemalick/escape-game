@@ -35,6 +35,13 @@ export const createZone = (x: number, y: number, z: number, width: number, heigh
     new THREE.Vector3(x + width / 2, y + height / 2, z + depth / 2),
   );
 
+/** Box around a flat rectangle of an object, given in the coordinates of that object. */
+export function createZoneOn(object: THREE.Object3D, x: number, y: number, width: number, height: number): THREE.Box3 {
+  object.updateWorldMatrix(true, false);
+  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => object.localToWorld(new THREE.Vector3(x + (sx * width) / 2, y + (sy * height) / 2, 0))));
+  return new THREE.Box3().setFromPoints(corners);
+}
+
 /** Goes towards a value quickly at first, then gently, whatever the number of images per second. */
 export function approach(from: number, to: number, elapsed: number, speed = 9): number {
   const next = to + (from - to) * Math.exp(-speed * elapsed);

@@ -62,12 +62,15 @@ async function confirm(page: Page, together: boolean) {
   await page.keyboard.up('l');
 }
 
+/** Position of the last puzzle: solving it ends the game. */
+const LAST_PUZZLE = 6;
+const isWon = (page: Page) => page.evaluate(() => document.body.dataset.won === 'true');
 const puzzleNumber = (page: Page) => page.evaluate(() => Number(document.body.dataset.puzzle));
 const failedAttempts = (page: Page) => page.evaluate(() => Number(document.body.dataset.failedAttempts));
 const closeCard = (page: Page) => page.click('#card button', { timeout: 15_000 });
 
 // One test per place, so that they run at the same time.
-for (const place of [1, 2]) {
+for (const place of [1, 2, 3]) {
   test(`place ${place}: every puzzle can be solved by clicking, and survives a reload`, async ({ page }) => {
     test.setTimeout(90_000);
     let errors = 0;
@@ -84,7 +87,8 @@ for (const place of [1, 2]) {
       await page.click('#resume');
       await confirm(page, await isTogether(page, puzzle));
       await closeCard(page);
-      expect(await puzzleNumber(page)).toBe(puzzle + 2);
+      if (puzzle < LAST_PUZZLE) expect(await puzzleNumber(page)).toBe(puzzle + 2);
+      expect(await isWon(page)).toBe(puzzle === LAST_PUZZLE);
       expect(await failedAttempts(page)).toBe(0);
     }
     expect(errors).toBe(0);

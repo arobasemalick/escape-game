@@ -61,7 +61,8 @@ describe.each(puzzles.map((_, i) => i + 1))('puzzle %i', (number) => {
   });
 
   test('states its objective, and has three different hints', () => {
-    expect(puzzle?.objective.startsWith('Objectif : ')).toBe(true);
+    // The space before the colon may be a non-breaking one.
+    expect(/^Objectif\s: /.test(puzzle?.objective ?? '')).toBe(true);
     expect(new Set(puzzle?.hints).size).toBe(3);
   });
 });
