@@ -16,7 +16,7 @@ async function choose(page: Page, values: readonly string[]) {
   }
 }
 async function begin(page: Page) {
-  await page.goto('/game.html');
+  await page.goto('/?story=demo');
   await page.click('#start');
   await page.click('#card button');
 }
@@ -32,7 +32,7 @@ const solution = (puzzle: number) => DEMO_STORY.campaign[puzzle]?.solution ?? []
 test('a whole game: places, mouse changes, puzzles, ending, then a new game', async ({ page }) => {
   let errors = 0;
   page.on('pageerror', () => errors++);
-  await page.goto('/game.html');
+  await page.goto('/?story=demo');
   expect(await visible(page, '#resume')).toBe(false);
   await page.click('#start');
   const music = new Set<string>();
@@ -168,7 +168,7 @@ test('a new game erases the previous one, after a confirmation', async ({ page }
 test('a damaged save starts a new game', async ({ page }) => {
   let errors = 0;
   page.on('pageerror', () => errors++);
-  await page.goto('/game.html');
+  await page.goto('/?story=demo');
   await page.evaluate((id) => localStorage.setItem(`escape-game:${id}`, '{"version":1,"puzzle":12}'), DEMO_STORY.id);
   await page.reload();
   expect(await visible(page, '#start')).toBe(true);

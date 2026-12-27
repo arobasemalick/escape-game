@@ -17,7 +17,7 @@ async function useContent(page: Page, content: GameContent) {
 }
 
 async function enter(page: Page) {
-  await page.goto('/');
+  await page.goto('/prototype.html');
   await page.click('#start');
 }
 
@@ -71,7 +71,7 @@ test('the example game can be won from start to finish, then played again', asyn
 
 test('the objective stays on screen in every view until the win', async ({ page }) => {
   const objective = page.locator('#objective');
-  await page.goto('/');
+  await page.goto('/prototype.html');
   expect(await objective.isVisible()).toBe(false);
   await page.click('#start');
   expect(await objective.isVisible()).toBe(true);
@@ -112,11 +112,11 @@ test('winning opens the cabinet with any other content', async ({ page }) => {
 });
 
 test('the screenshot shortcut opens the cabinet of the example only', async ({ page }) => {
-  await page.goto('/?still&open');
+  await page.goto('/prototype.html?still&open');
   await page.waitForSelector('body[data-ready]');
   expect(await isOpen(page)).toBe(true);
   await useContent(page, OTHER_GAME);
-  await page.goto('/?still&open');
+  await page.goto('/prototype.html?still&open');
   await page.waitForSelector('body[data-ready]');
   expect(await isOpen(page)).toBe(false);
 });
@@ -187,7 +187,7 @@ test('the music starts with the game, and the sound can be turned off', async ({
   page.on('console', (message) => {
     if (message.text().includes('Music could not start')) warnings++;
   });
-  await page.goto('/');
+  await page.goto('/prototype.html');
   expect(await page.locator('audio').count()).toBe(0);
   await page.click('#start');
   await page.waitForFunction(() => (document.querySelector('audio')?.currentTime ?? 0) > 0.2);

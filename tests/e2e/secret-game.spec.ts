@@ -32,7 +32,7 @@ const isTogether = (page: Page, puzzle: number) =>
 
 /** Starts the game at the first puzzle of a place. Returns the puzzles of this place that can be played. */
 const startAt = async (page: Page, place: number) => {
-  await page.goto('/game.html?story=secret');
+  await page.goto('/');
   await page.waitForSelector('#start');
   const puzzles = await page.evaluate(async (wanted) => {
     const [rules, texts, steps] = ['/src/game/campaign.ts', '/vault/open/texts.ts', '/vault/open/walkthrough.ts'];
@@ -96,7 +96,7 @@ for (const place of [1, 2, 3]) {
 }
 
 test('a wrong answer opens nothing', async ({ page }) => {
-  await page.goto('/game.html?story=secret');
+  await page.goto('/');
   await page.click('#start');
   await closeCard(page);
   // Nothing was touched.
@@ -105,8 +105,8 @@ test('a wrong answer opens nothing', async ({ page }) => {
   expect(await page.locator('#card').isVisible()).toBe(false);
 });
 
-test('without the option in its address, the page shows the demonstration', async ({ page }) => {
-  await page.goto('/game.html');
+test('the demonstration has its own address, and none of the real game', async ({ page }) => {
+  await page.goto('/?story=demo');
   await page.waitForSelector('#start');
   expect(await page.locator('.demo').count()).toBe(1);
   expect(await page.locator('canvas').count()).toBe(0);

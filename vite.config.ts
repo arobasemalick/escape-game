@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [secretGame()],
   cacheDir: mode === 'e2e' ? 'node_modules/.vite-e2e' : 'node_modules/.vite',
   server: { port: 5173, strictPort: true },
-  // Two pages: the prototype, and the whole game.
-  build: { rollupOptions: { input: ['index.html', 'game.html'] } },
+  // Two pages: the whole game, and the prototype.
+  build: { rollupOptions: { input: ['index.html', 'prototype.html'] } },
   test: { include: ['tests/**/*.test.ts'] },
 }));

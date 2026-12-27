@@ -41,7 +41,7 @@ const start = async (page: Page) => {
 };
 
 test('two testers win by talking, and only see pictures', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/prototype.html');
   const [pilotHeard, partnerHeard]: [Heard[], Heard[]] = [[], []];
   const pilot = scripted([
     () => start(page),
@@ -66,7 +66,7 @@ test('two testers win by talking, and only see pictures', async ({ page }) => {
 });
 
 test('in a longer game, testers stop after the last puzzle they were given', async ({ page }) => {
-  await page.goto('/game.html');
+  await page.goto('/?story=demo');
   await page.waitForSelector('#start:visible');
   const clickOn = async (selector: string, times = 1) => {
     const box = await page.locator(selector).boundingBox();
@@ -93,7 +93,7 @@ test('in a longer game, testers stop after the last puzzle they were given', asy
 });
 
 test('the game stops after too many refused combinations, or too many turns', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/prototype.html');
   const pilot = scripted([
     () => start(page),
     async () => ({ message: '', actions: [await click(page, 1)] }),

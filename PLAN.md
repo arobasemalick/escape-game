@@ -28,7 +28,7 @@ Branche `story-and-puzzles`.
 
 ## Étape 3 : jeu complet
 - [x] **1. Logique du jeu entier** : enchaînement des énigmes, indices, sauvegarde, passage de la souris, sans affichage (`src/game/campaign.ts`). Un test termine les 7 énigmes
-- [x] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. À voir sur `/game.html`, avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
+- [x] **2. Écrans communs** : accueil, objectif, indices, reprise, passage de la souris, fin. À voir sur `/?story=demo`, avec un contenu factice → *arrêt : l'utilisateur valide sur l'écran*
 - [x] **3. Premier lieu**, en secret : deux énigmes jouables en 3D, un test les résout dans le navigateur, coffre fermé. 60 images/s → *arrêt : bilan sans contenu*
 - [x] **4. Deuxième lieu**, en secret : trois énigmes jouables en 3D, un test par lieu les résout dans le navigateur → *arrêt : bilan sans contenu*
 - [x] **5. Troisième lieu et fin**, en secret : deux énigmes jouables en 3D, puis la scène de fin. Le jeu se joue maintenant du début à la fin → *arrêt : bilan sans contenu*
@@ -38,7 +38,7 @@ Branche `story-and-puzzles`.
 Les jalons 3 à 5 et 7 se font dans la session secrète.
 
 ## Prochaine action
-Préparer la vraie partie : le vrai jeu en page d'accueil, puis une première partie entre deux humains, chronométrée.
+Première partie entre deux humains, chronométrée : `npm run dev`, http://localhost:5173, un carnet chacun. Noter la durée, les blocages et les indices demandés, puis corriger dans la session secrète.
 
 ## Décisions
 | Décision | Raison |
@@ -77,7 +77,7 @@ Préparer la vraie partie : le vrai jeu en page d'accueil, puis une première pa
 | Logique du jeu dans un fichier neutre, contenu dans `vault/` | L'utilisateur peut lire et relire le code du jeu sans rien apprendre |
 | Une réponse incomplète ne compte pas comme un essai | C'est un oubli, pas une erreur |
 | Sauvegarde abîmée ou d'une ancienne version : la partie recommence | Mieux qu'un jeu bloqué |
-| Jeu complet sur `game.html`, prototype sur la page d'accueil | Le prototype reste jouable et testé jusqu'à la fin |
+| Jeu complet sur la page d'accueil, prototype sur `prototype.html`, démonstration sur `?story=demo` | Le jeu se lance sans adresse à retenir ; le prototype reste jouable et testé |
 | Écrans séparés du décor (`src/ui/stage.ts`) | Chaque lieu apporte son décor 3D, sans toucher aux écrans |
 | Les indices se demandent un par un, dans un panneau | Personne ne lit la solution par accident |
 | « Nouvelle partie » demande un second clic | Un clic ne doit pas effacer une heure de jeu |

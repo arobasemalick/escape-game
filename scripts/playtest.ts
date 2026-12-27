@@ -95,7 +95,7 @@ async function play(run: Run, name: string, folder: string, output: string): Pro
       notebooks: (await Promise.all((run.notebooks[i] ?? []).map((player) => notebookPictures(browser, player)))).flat(),
     })));
     const page = await browser.newPage({ viewport: SCREEN });
-    await page.goto(`http://localhost:${PORT}`);
+    await page.goto(`http://localhost:${PORT}/prototype.html`);
     await page.waitForSelector('#start:visible');
     const outcome = await playGame(page, seats, LIMITS);
     const text = report(run, outcome, [await toolLine(testers), ...(await usageLines(testers))]);

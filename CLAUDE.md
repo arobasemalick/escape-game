@@ -3,8 +3,9 @@
 Lire `SPEC.md` (le cahier des charges) et `PLAN.md` (l'avancement) avant de commencer.
 
 ## Commandes
-- `npm run dev` : jeu sur http://localhost:5173 (`?view=decanters` : carafes, `?view=cabinet` : cabinet, `?perf` : images/s, `?still` : image fixe)
-- Écrans du jeu : http://localhost:5173/game.html (démonstration). Le vrai jeu demande `?story=secret` : réservé à la session séparée tant qu'il n'est pas fini.
+- `npm run dev` : le vrai jeu sur http://localhost:5173. Ne pas l'ouvrir hors de la session séparée avant d'avoir joué.
+- Prototype : http://localhost:5173/prototype.html (`?view=decanters` : carafes, `?view=cabinet` : cabinet, `?perf` : images/s, `?still` : image fixe)
+- Écrans du jeu, sans spoiler : http://localhost:5173/?story=demo
 - Sons : http://localhost:5173/sounds.html (écoute, sans spoiler). Volumes : `LEVELS` dans `src/audio/sound.ts`, musiques dans `src/audio/music.ts`.
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run test:e2e` : parties complètes dans un vrai navigateur (peut tourner à côté de `npm run dev`)

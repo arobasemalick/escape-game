@@ -18,20 +18,22 @@ Each player gets a different **notebook** on their phone, and describes it out l
 The final game has been through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. No human has played it yet, so its length and difficulty are still guesses.
 
 ## Playing
-You need [Node.js](https://nodejs.org) 24, a large screen and two phones. The commands below start the prototype, which makes a good warm-up.
+You need [Node.js](https://nodejs.org) 24, a large screen with a mouse, a keyboard and speakers, and two phones.
 
 ```sh
 npm install
 npx playwright install chromium   # used to print the notebooks
-npm run notebooks                 # creates the two PDF notebooks in notebooks/
+npm run notebooks -- game         # creates the two PDF notebooks in notebooks/
 npm run dev                       # then open http://localhost:5173
 ```
 
-1. Send `example-player-1.pdf` to the first player's phone and `example-player-2.pdf` to the second's, **without opening them**. The covers reveal nothing.
+1. Send `game-player-1.pdf` to the first player's phone and `game-player-2.pdf` to the second's, **without opening them**. The covers reveal nothing.
 2. Each player opens their own notebook on their phone, and keeps it to themselves.
-3. One player holds the mouse. To confirm an answer, both players hold their key together: S for player 1, L for player 2.
+3. The screen says who takes the mouse. Some answers are confirmed together: each player holds their key, S for player 1, L for player 2.
 
-For the real game, create the notebooks with `npm run notebooks -- game`, send `game-player-1.pdf` and `game-player-2.pdf` in the same way, then open http://localhost:5173/game.html?story=secret. Progress is saved in the browser.
+Stuck? Hints go from a nudge to the solution. Progress is saved in the browser: reload the page to resume.
+
+To warm up, the prototype is at http://localhost:5173/prototype.html, with its own notebooks: `npm run notebooks`.
 
 ## Status
 - [x] **Step 1**: prototype, with one room and one example puzzle

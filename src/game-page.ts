@@ -7,13 +7,10 @@ import { SCREENS } from './text/screens.ts';
 import { createHoldKeys } from './ui/hold-keys.ts';
 import { createScreens, type AnswerStatus } from './ui/screens.ts';
 
-/**
- * "?story=secret" plays the real game. Until it is finished, the page shows the demonstration,
- * so that nobody sees the secret content by accident. Only the chosen one is loaded.
- */
-const { story, createStage } = new URLSearchParams(location.search).get('story') === 'secret'
-  ? await import('virtual:secret-game')
-  : await import('./game-demo.ts');
+/** "?story=demo" plays the demonstration, which says nothing about the real game. Only the chosen one is loaded. */
+const { story, createStage } = new URLSearchParams(location.search).get('story') === 'demo'
+  ? await import('./game-demo.ts')
+  : await import('virtual:secret-game');
 const { campaign } = story;
 const SAVE_KEY = `escape-game:${story.id}`;
 

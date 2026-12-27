@@ -71,7 +71,7 @@ export async function openGame(page: Page, address: string, { puzzles }: Vault, 
     const text = save({ ...startCampaign(puzzles), phase: 'solved', puzzle: first - 2, values: previous.solution });
     await page.addInitScript((saved) => localStorage.setItem('escape-game:manor', saved), text);
   }
-  await page.goto(`${address}/game.html?story=secret`);
+  await page.goto(address);
   await page.waitForSelector(previous ? '#resume:visible' : '#start:visible');
   // The last hint gives the solution: without this, any tester could win.
   // A new game would start from the first puzzle, not from the one to test.

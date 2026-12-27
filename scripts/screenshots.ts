@@ -25,7 +25,7 @@ try {
         if (message.type() === 'error' || message.type() === 'warning') console.log(`[${name}] ${message.text()}`);
       });
       page.on('pageerror', (error) => console.log(`[${name}] ${error.message}`));
-      await page.goto(`http://localhost:${PORT}/?still&${query}`);
+      await page.goto(`http://localhost:${PORT}/prototype.html?still&${query}`);
       await page.waitForSelector('body[data-ready]', { timeout: 60_000 });
       await page.screenshot({ path: `screenshots/${name}.png` });
       console.log(`screenshots/${name}.png`);
