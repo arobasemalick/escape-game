@@ -41,11 +41,18 @@
 .hotspot[data-turn][data-arrow='left']::after { left: 45%; }
 .hotspot[data-turn][data-arrow='right']::after { right: 45%; }
 
-/* The 3D stage. Its caption takes the place of the note over the answer button: never both at once. */
-#stage #caption { bottom: 14.5vh; padding: 1.4vh 3vh 0.9vh; font-size: 3.2vh; white-space: nowrap; }
-/* Two keys to hold: their panel is taller than the button. */
-body:has(#together:not([hidden])) #stage #caption { bottom: 24.5vh; }
+/* What the mouse points at takes the place of the reminder about the mouse: the banner keeps its size. */
+#hud #objective #caption { position: static; transform: none; padding: 0; border: 0; background: none; font-size: 2.8vh; line-height: 1.35; font-weight: 600; color: #ffe3ae; }
+#hud #objective #caption:empty { display: none; }
+#objective:has(#caption:not(:empty)) #mouse { display: none; }
+
+/* The bottom of the picture is where objects lie: what is written there stays small, and lets clicks through. */
+#answer { pointer-events: none; }
+#answer button { pointer-events: auto; }
 body:has(#caption:not(:empty)) #answer p { visibility: hidden; }
+#together { bottom: 2.5vh; width: 84vh; gap: 0.4vh 2vh; padding: 0.9vh 2vh 0.4vh; font-size: 2.7vh; }
+#together .key kbd { width: 4.6vh; height: 4.6vh; font-size: 3vh; }
+#together .gauge { width: 4.6vh; height: 4.6vh; }
 
 /* In a whole game, players meet new controls all the time: their arrows are faint, but never hidden. */
 #hotspots .hotspot[data-arrow]:not([data-turn], :hover, :focus-visible)::after { opacity: 0.65; }

@@ -15,7 +15,7 @@ Each player gets a different **notebook** on their phone, and describes it out l
 - **Encoded content.** Everything lives in `vault/`, unreadable at a glance. This is not real protection: **if you plan to play, do not decode it.** The automated tests only print numbers, never an answer.
 - **Blind testers.** AI agents (Codex and Claude) play from pictures only, without access to the code. Two agents with one notebook each must win by talking to each other. One agent with a single notebook must stay stuck.
 
-The final game has been through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. No human has played it yet, so its length and difficulty are still guesses.
+The final game has been through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about the planned 45 to 60 minutes and without a single hint.
 
 ## Playing
 You need [Node.js](https://nodejs.org) 24, a large screen with a mouse, a keyboard and speakers, and two phones.
@@ -39,7 +39,7 @@ To warm up, the prototype is at http://localhost:5173/prototype.html, with its o
 - [x] **Step 1**: prototype, with one room and one example puzzle
 - [x] **Step 2**: story, 3 places, 7 puzzles and the notebooks, written in secret
 - [x] **Step 3**: the full 3D game, with hints and saved progress
-- [ ] **Next**: a first game between two humans
+- [x] **First game between two humans**: finished, and enjoyed
 
 The specification is in [SPEC.md](SPEC.md), progress and decisions in [PLAN.md](PLAN.md) (both in French).
 

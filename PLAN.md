@@ -38,7 +38,7 @@ Branche `story-and-puzzles`.
 Les jalons 3 à 5 et 7 se font dans la session secrète.
 
 ## Prochaine action
-Première partie entre deux humains, chronométrée : `npm run dev`, http://localhost:5173, un carnet chacun. Noter la durée, les blocages et les indices demandés, puis corriger dans la session secrète.
+Première partie entre deux humains terminée, à peu près dans les temps prévus, sans aucun indice. Deux retours corrigés : les textes ne cachent plus les zones à cliquer (un test le vérifie), et la fin explique la dernière réponse. Rien de prévu ensuite.
 
 ## Décisions
 | Décision | Raison |
@@ -90,8 +90,8 @@ Première partie entre deux humains, chronométrée : `npm run dev`, http://loca
 - **Signes sans nom à l'écran** : chacun doit être reconnaissable seul. Couleur de la liqueur écrite au survol.
 - **Fauteuil** : il ne doit masquer aucun objet cliquable.
 - **Contenu secret** : un `expect` qui échoue affiche les valeurs comparées. Ne tester que des booléens ou des nombres.
-- **Durée** : 45 à 60 minutes, c'est une estimation ; les agents ne la mesurent pas.
-- **Difficulté** : Codex juge presque tout facile. Seuls de vrais joueurs diront si la progression est bonne.
+- **Durée** : 45 à 60 minutes prévues, à peu près confirmées par une seule partie.
+- **Difficulté** : une première équipe a tout résolu sans indice. À confirmer avec d'autres joueurs.
 - **Bilan des testeurs** : pour le vrai jeu, `playtest:game` n'affiche que des nombres et encode les remarques.
 - **Testeurs sur images fixes** : ils ne voient pas le curseur changer au survol, donc ils jugent mal ce qui est cliquable.
 - **Touches des testeurs** : le pilote tient S et L à la fois. La coordination à deux n'est pas testée par les agents.

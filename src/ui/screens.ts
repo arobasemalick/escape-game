@@ -53,6 +53,10 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
   const cardButton = find('#card button');
   const updateHold = createHoldBar(together, SCREENS.hold);
 
+  // The 3D stage describes what the mouse points at. In the banner, that text never hides what there is to click.
+  const caption = document.querySelector('#stage #caption');
+  if (caption) objective.append(caption);
+
   const paragraphs = (texts: readonly string[], className = '') => texts.map((text) => {
     const paragraph = document.createElement('p');
     paragraph.textContent = text;

@@ -23,6 +23,16 @@ const solve = (page: Page, puzzle: number) =>
     return missing;
   }, puzzle);
 
+/** Number of clickable zones whose middle is hidden by a text or a button of the interface. */
+const coveredZones = (page: Page) =>
+  page.evaluate(() => {
+    const covers = [...document.querySelectorAll('#objective, #answer button, #together, #tools button, #back')].map((element) => element.getBoundingClientRect());
+    return [...document.querySelectorAll('#hotspots button')].map((zone) => zone.getBoundingClientRect()).filter((zone) => {
+      const [x, y] = [zone.x + zone.width / 2, zone.y + zone.height / 2];
+      return covers.some(({ left, right, top, bottom }) => x > left && x < right && y > top && y < bottom);
+    }).length;
+  });
+
 const isTogether = (page: Page, puzzle: number) =>
   page.evaluate(async (index) => {
     const path = '/vault/open/walkthrough.ts';
@@ -82,6 +92,7 @@ for (const place of [1, 2, 3]) {
       if (await page.locator('#card').isVisible()) await closeCard(page);
       expect(await puzzleNumber(page)).toBe(puzzle + 1);
       expect(await solve(page, puzzle)).toBe(0);
+      expect(await coveredZones(page)).toBe(0);
       // The answer is still there after a reload.
       await page.reload();
       await page.click('#resume');
