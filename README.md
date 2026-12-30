@@ -44,3 +44,10 @@ The specification is in [SPEC.md](SPEC.md) (in French).
 Music: eleven piano pieces by Satie, Debussy and Ravel, performed by La Pianista, Robin Alciatore, Thérèse Dussaut, Giorgi Latsabidze, Patrizia Prati and Laurens Goedhart, under free licenses. Fonts: Limelight and Josefin Sans (SIL OFL 1.1). Every source and license is listed in [CREDITS.md](CREDITS.md).
 
 The code is under the [MIT license](LICENSE). The music and fonts keep their own.
+
+## What I learned
+- **Agents helped measure logic but were less good with time.** Pairs of agents went through the three places in about 17 minutes in total. We needed 60 to 90. They read a whole notebook at once; we describe, mishear, search and laugh. Their games proved that the puzzles could be solved, but said nothing about how long an evening would last.
+- **Agents put up with what annoys people.** Our main complaint was that texts often covered the very things we had to click. Agents had reported it in more than ten games, but they still won, so it was filed as a detail. A remark that kept coming back probably should have counted as a bug, even when everyone wins.
+- **Agents were very good at proving a negative.** Fourteen games with a single notebook, fourteen failures.
+
+Blind agents made the game solid. Only playing it showed what it felt like.
