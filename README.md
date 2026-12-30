@@ -1,7 +1,7 @@
 # Escape game: the manor
 
 A 3D puzzle escape game set in a 1920s Art Deco manor, for two players sharing one screen, running locally. The game itself is in French.
-What makes it unusual: **the developer wants to play it too, and knows neither the puzzles nor the solutions.**
+What makes it unusual: **the developer wanted to play it too, and discovered the puzzles while playing, like everyone else.**
 
 ![The prototype's smoking room: a yellow armchair, coloured decanters and a cabinet with dials](docs/prototype.jpg)
 
@@ -10,12 +10,12 @@ What makes it unusual: **the developer wants to play it too, and knows neither t
 ## The idea
 Each player gets a different **notebook** on their phone, and describes it out loud without ever showing it. The screen shows the rest. It takes both notebooks to move forward. No timer, no outside knowledge: look, talk, and put the facts together.
 
-## How can you not know your own game?
-- **A separate session.** Claude Code writes the story, the puzzles and the notebooks in a session of its own. The developer only reads a summary that gives nothing away.
+## How could the developer not know the game?
+- **A separate session.** Claude Code wrote the story, the puzzles and the notebooks in a session of its own. The developer only read summaries that gave nothing away.
 - **Encoded content.** Everything lives in `vault/`, unreadable at a glance. This is not real protection: **if you plan to play, do not decode it.** The automated tests only print numbers, never an answer.
-- **Blind testers.** AI agents (Codex and Claude) play from pictures only, without access to the code. Two agents with one notebook each must win by talking to each other. One agent with a single notebook must stay stuck.
+- **Blind testers.** AI agents (Codex and Claude) played from pictures only, without access to the code. Two agents with one notebook each had to win by talking to each other. One agent with a single notebook had to stay stuck.
 
-The final game has been through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about the planned 45 to 60 minutes and without a single hint.
+The final game went through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about the planned 60 to 90 minutes and without a single hint.
 
 ## Playing
 You need [Node.js](https://nodejs.org) 24, a large screen with a mouse, a keyboard and speakers, and two phones.
