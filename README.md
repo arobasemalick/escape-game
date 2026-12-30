@@ -15,7 +15,7 @@ Each player gets a different **notebook** on their phone, and describes it out l
 - **Encoded content.** Everything lives in `vault/`, unreadable at a glance. This is not real protection: **if you plan to play, do not decode it.** The automated tests only print numbers, never an answer.
 - **Blind testers.** AI agents (Codex and Claude) played from pictures only, without access to the code. Two agents with one notebook each had to win by talking to each other. One agent with a single notebook had to stay stuck.
 
-The final game went through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about the planned 60 to 90 minutes and without a single hint.
+The final game went through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about 60 to 90 minutes and without a single hint.
 
 ## Playing
 You need [Node.js](https://nodejs.org) 24, a large screen with a mouse, a keyboard and speakers, and two phones.
