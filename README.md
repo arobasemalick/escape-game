@@ -18,7 +18,8 @@ Each player gets a different **notebook** on their phone, and describes it out l
 The final game went through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about 60 to 90 minutes and without a single hint.
 
 ## Playing
-**Play online: https://arobasemalick.github.io/escape-game/** You need a computer with a large screen, a mouse, a keyboard and speakers, and two phones.
+**Play online: https://arobasemalick.github.io/escape-game/** 
+You need a computer and two phones.
 
 1. After the introduction, each player scans the code with their phone and takes their own notebook, **never the other one**. The covers reveal nothing.
 2. Each player keeps their notebook to themselves, and describes it out loud.
