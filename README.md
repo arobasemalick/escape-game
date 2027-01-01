@@ -1,6 +1,6 @@
 # Escape game: the manor
 
-A 3D puzzle escape game set in a 1920s Art Deco manor, for two players sharing one screen, running locally. The game itself is in French.
+A 3D puzzle escape game set in a 1920s Art Deco manor, for two players sharing one screen, played in the browser. The game itself is in French.
 What makes it unusual: **the developer wanted to play it too, and discovered the puzzles while playing, like everyone else.**
 
 ![The prototype's smoking room: a yellow armchair, coloured decanters and a cabinet with dials](docs/prototype.jpg)
@@ -18,7 +18,16 @@ Each player gets a different **notebook** on their phone, and describes it out l
 The final game went through both tests in 3D: pairs solved all seven puzzles, and an agent alone failed every puzzle, with either notebook. Then two humans finished it, in about 60 to 90 minutes and without a single hint.
 
 ## Playing
-You need [Node.js](https://nodejs.org) 24, a large screen with a mouse, a keyboard and speakers, and two phones.
+**Play online: https://arobasemalick.github.io/escape-game/** You need a computer with a large screen, a mouse, a keyboard and speakers, and two phones.
+
+1. On the home page, each player scans the code with their phone and takes their own notebook, **never the other one**. The covers reveal nothing.
+2. Each player keeps their notebook to themselves, and describes it out loud.
+3. The screen says who takes the mouse. Some answers are confirmed together: each player holds their key, S for player 1, L for player 2.
+
+Stuck? Hints go from a nudge to the solution. Progress is saved in the browser: reload the page to resume.
+
+### On your own computer
+You need [Node.js](https://nodejs.org) 24.
 
 ```sh
 npm install
@@ -26,12 +35,6 @@ npx playwright install chromium   # used to print the notebooks
 npm run notebooks -- game         # creates the two PDF notebooks in notebooks/
 npm run dev                       # then open http://localhost:5173
 ```
-
-1. Send `game-player-1.pdf` to the first player's phone and `game-player-2.pdf` to the second's, **without opening them**. The covers reveal nothing.
-2. Each player opens their own notebook on their phone, and keeps it to themselves.
-3. The screen says who takes the mouse. Some answers are confirmed together: each player holds their key, S for player 1, L for player 2.
-
-Stuck? Hints go from a nudge to the solution. Progress is saved in the browser: reload the page to resume.
 
 To warm up, the prototype is at http://localhost:5173/prototype.html, with its own notebooks: `npm run notebooks`.
 

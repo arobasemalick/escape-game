@@ -22,3 +22,12 @@ test('every recording exists, is used, and is credited', () => {
   expect(readdirSync('public/audio').filter((file) => !files.includes(file))).toEqual([]);
   expect(files.filter((file) => !credits.includes(file))).toEqual([]);
 });
+
+test('the game gives the same source and licence as CREDITS.md', () => {
+  const rows = readFileSync('CREDITS.md', 'utf8').split('\n');
+  const wrong = PIECES.filter(({ file, source, licenceUrl }) => {
+    const row = rows.find((line) => line.includes(file)) ?? '';
+    return !row.includes(`(${source})`) || (licenceUrl ? !row.includes(`(${licenceUrl})`) : !row.includes('Performance: public domain'));
+  });
+  expect(wrong.map(({ file }) => file)).toEqual([]);
+});

@@ -1,4 +1,6 @@
 // The screens every place shares: welcome, cards, objective, answer bar, hints. It only displays, and reports clicks.
+import notebooksQr from 'virtual:notebooks-qr';
+import { PIECES } from '../audio/music.ts';
 import type { Hold, Player } from '../game/hold.ts';
 import type { Card } from '../game/story.ts';
 import { SCREENS } from '../text/screens.ts';
@@ -15,6 +17,16 @@ export interface ScreenActions {
 }
 
 export type AnswerStatus = keyof typeof SCREENS.answer;
+
+/** Opens in another tab: the game stays where it is. */
+const link = (url: string, text: string) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+
+/** Each player takes their own notebook. "npm run build:site" makes the files; the covers reveal nothing. */
+const notebookLink = (player: Player) =>
+  `<a href="notebooks/game-player-${player}.pdf" download="${SCREENS.notebooks.file(player)}">${SCREENS.notebooks.link(player)}</a>`;
+
+const credits = PIECES.map(({ title, performer, licence, licenceUrl, source }) =>
+  `<li><strong>${title}</strong> ${performer}, ${licenceUrl ? link(licenceUrl, licence) : licence}, ${link(source, SCREENS.credits.source)}</li>`).join('');
 
 const button = (id: string, text = '') => `<button id="${id}" type="button">${text}</button>`;
 
@@ -35,7 +47,21 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     <section id="welcome" class="veil" hidden>
       <div class="panel">
         <h1></h1><div class="texts"></div>
+        <aside id="notebooks" hidden>
+          <figure role="img" aria-label="${SCREENS.notebooks.qr}">${notebooksQr}</figure>
+          <div><p>${SCREENS.notebooks.text}</p><p>${SCREENS.notebooks.scan}</p>${notebookLink(1)}${notebookLink(2)}</div>
+        </aside>
         <div class="buttons">${button('resume', SCREENS.resume)}${button('start')}</div>
+      </div>
+      ${button('open-credits', SCREENS.credits.open)}
+    </section>
+    <section id="credits" class="veil" role="dialog" aria-labelledby="credits-title" hidden>
+      <div class="panel">
+        <h1 id="credits-title">${SCREENS.credits.title}</h1>
+        <p>${SCREENS.credits.music}</p>
+        <ul>${credits}</ul>
+        <p>${SCREENS.credits.others}</p>
+        ${button('close-credits', SCREENS.credits.close)}
       </div>
     </section>
     <section id="card" class="veil" role="dialog" aria-labelledby="card-title" hidden>
@@ -90,6 +116,12 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     welcome.hidden = true;
     actions.onResume();
   });
+  const showCredits = (open: boolean) => {
+    find('#credits').hidden = !open;
+    find(open ? '#close-credits' : '#open-credits').focus();
+  };
+  find('#open-credits').addEventListener('click', () => showCredits(true));
+  find('#close-credits').addEventListener('click', () => showCredits(false));
   let onCard = () => {};
   cardButton.addEventListener('click', () => {
     card.hidden = true;
@@ -101,7 +133,9 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
   nextHint.addEventListener('click', actions.onHint);
   find('#sound').addEventListener('click', actions.onSound);
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') toggleHints(false);
+    if (event.key !== 'Escape') return;
+    toggleHints(false);
+    if (!find('#credits').hidden) showCredits(false);
   });
 
   return {
@@ -111,11 +145,13 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     /** True while the players read the welcome or a card: the puzzle must not show behind it. */
     isReading: () => [welcome, card].some((panel) => !panel.hidden),
 
-    showWelcome(text: Card, canResume: boolean) {
+    /** "hasNotebooks": the demonstration is played without any. */
+    showWelcome(text: Card, canResume: boolean, hasNotebooks: boolean) {
       fill(welcome, text);
       mustAsk = canResume;
       start.textContent = canResume ? SCREENS.newGame : SCREENS.start;
       resume.hidden = !canResume;
+      find('#notebooks').hidden = !hasNotebooks;
       welcome.hidden = false;
       (canResume ? resume : start).focus();
     },

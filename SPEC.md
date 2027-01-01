@@ -1,7 +1,7 @@
 # Escape game : le manoir
 
 ## Objectif
-Un escape game de réflexion en 3D, joué à deux sur un seul écran, en local.
+Un escape game de réflexion en 3D, joué à deux sur un seul écran, dans le navigateur.
 Les deux joueurs découvrent le jeu, y compris le développeur : **il ne doit connaître ni les énigmes ni les solutions.**
 
 ## Expérience visée
@@ -33,7 +33,7 @@ Les deux joueurs découvrent le jeu, y compris le développeur : **il ne doit co
 - **La difficulté est progressive** : la première énigme est facile.
 
 ## Hors périmètre
-Serveur, carnets imprimés ou interactifs, déploiement, comptes, version mobile, multijoueur en ligne, marche libre, traduction.
+Serveur, carnets imprimés ou interactifs, comptes, version mobile, multijoueur en ligne, marche libre, traduction.
 
 ## Stack
 - TypeScript, Vite, Three.js. TypeScript 6.0, tant que `typescript-eslint` n'accepte pas la version 7.

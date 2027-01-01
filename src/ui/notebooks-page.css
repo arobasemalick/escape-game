@@ -1,0 +1,13 @@
+/* The page that gives the notebooks, made for a phone held upright. */
+@import '@fontsource/limelight/latin-400.css';
+@import '@fontsource/josefin-sans/latin-400.css';
+@import '@fontsource/josefin-sans/latin-600.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 16px; background: #050706; color: #f3e6cb; font: 20px/1.4 'Josefin Sans', sans-serif; }
+main { width: 100%; max-width: 460px; padding: 40px 28px 32px; text-align: center; background: #0a2a22; border: 1px solid #c79a58; outline: 1px solid #c79a5880; outline-offset: -10px; }
+h1 { margin: 0 0 16px; font: 400 40px/1.1 'Limelight', serif; color: #e3b974; }
+p { margin: 0 0 24px; text-wrap: balance; }
+a { display: block; margin-bottom: 16px; padding: 20px 12px 16px; font-weight: 600; color: #f3e6cb; text-decoration: none; border: 2px solid #c79a58; }
+a:is(:hover, :focus-visible, :active) { background: #c79a58; color: #0a2a22; outline: none; }
+.note { margin: 24px 0 0; font-size: 17px; color: #cdbd9c; }

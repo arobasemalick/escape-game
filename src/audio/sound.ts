@@ -189,7 +189,7 @@ function createMusic(context: AudioContext, output: AudioNode) {
       if (!piece) return;
       volume.gain.cancelScheduledValues(context.currentTime);
       volume.gain.setValueAtTime(piece.gain, context.currentTime);
-      player.src = `/audio/${piece.file}`;
+      player.src = `${import.meta.env.BASE_URL}audio/${piece.file}`;
       // The game stays playable without music.
       player.play().catch((error: unknown) => console.warn('Music could not start', error));
     }, delay * 1000);

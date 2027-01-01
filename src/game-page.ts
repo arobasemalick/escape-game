@@ -8,7 +8,8 @@ import { createHoldKeys } from './ui/hold-keys.ts';
 import { createScreens, type AnswerStatus } from './ui/screens.ts';
 
 /** "?story=demo" plays the demonstration, which says nothing about the real game. Only the chosen one is loaded. */
-const { story, createStage } = new URLSearchParams(location.search).get('story') === 'demo'
+const isDemo = new URLSearchParams(location.search).get('story') === 'demo';
+const { story, createStage } = isDemo
   ? await import('./game-demo.ts')
   : await import('virtual:secret-game');
 const { campaign } = story;
@@ -149,5 +150,5 @@ requestAnimationFrame(function animate(now) {
   requestAnimationFrame(animate);
 });
 
-screens.showWelcome(story.welcome, canResume);
+screens.showWelcome(story.welcome, canResume, !isDemo);
 refresh();

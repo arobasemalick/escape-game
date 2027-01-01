@@ -9,6 +9,8 @@ Lire `SPEC.md` (le cahier des charges) avant de commencer.
 - Sons : http://localhost:5173/sounds.html (écoute, sans spoiler). Volumes : `LEVELS` dans `src/audio/sound.ts`, musiques dans `src/audio/music.ts`.
 - `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`
 - `npm run test:e2e` : parties complètes dans un vrai navigateur (peut tourner à côté de `npm run dev`)
+- `npm run build:site`, puis `npm run test:site` : le site tel qu'il sera publié (jeu et carnets dans `dist/`), testé sous `/escape-game/`. `CI=1` : sans carte graphique, comme sur GitHub. `SITE_URL=https://arobasemalick.github.io/escape-game/` : teste le site en ligne.
+- **Un push sur `main` publie le jeu** (`.github/workflows/pages.yml`). Avant : `npm run test:e2e`, que GitHub ne lance pas, et `npm run build:site` si `vault/` a changé, car les journaux de GitHub sont publics.
 - `npm run screenshots` : captures dans `screenshots/`
 - `npm run notebooks` : carnets PDF de l'exemple dans `notebooks/` (`-- game` : ceux du vrai jeu)
 
@@ -33,6 +35,7 @@ L'utilisateur a fini le jeu : on peut lui parler des énigmes et ouvrir `vault/`
 - Exception : l'énigme d'exemple (`EXAMPLE_GAME`) ne figure pas dans le jeu final, on peut la montrer.
 
 ## Pièges rencontrés
+- **Chemins** : le site publié vit sous `/escape-game/`, pas à la racine. Dans le code, partir de `import.meta.env.BASE_URL`, jamais de `/`.
 - **TypeScript** : rester en 6.0, `typescript-eslint` refuse la version 7.
 - **Imports** : Node exécute `scripts/*.ts` directement, donc garder l'extension `.ts` et éviter `enum`.
 - **Mesures et captures** : sans `channel: 'chromium'` et Vulkan, Playwright calcule l'image avec le processeur, et les images/s ne veulent rien dire. Options dans `scripts/screenshots.ts`.

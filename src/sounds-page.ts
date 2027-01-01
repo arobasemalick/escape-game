@@ -84,7 +84,7 @@ for (const piece of PIECES) {
     if (wasPlaying) return;
     void context.resume();
     musicGain.gain.value = piece.gain;
-    player.src = `/audio/${piece.file}`;
+    player.src = `${import.meta.env.BASE_URL}audio/${piece.file}`;
     void player.play();
     showPlaying(button, piece.title, true);
     stopMusic = () => {
