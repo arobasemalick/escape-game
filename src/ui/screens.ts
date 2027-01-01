@@ -47,13 +47,20 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     <section id="welcome" class="veil" hidden>
       <div class="panel">
         <h1></h1><div class="texts"></div>
-        <aside id="notebooks" hidden>
-          <figure role="img" aria-label="${SCREENS.notebooks.qr}">${notebooksQr}</figure>
-          <div><p>${SCREENS.notebooks.text}</p><p>${SCREENS.notebooks.scan}</p>${notebookLink(1)}${notebookLink(2)}</div>
-        </aside>
         <div class="buttons">${button('resume', SCREENS.resume)}${button('start')}</div>
       </div>
-      ${button('open-credits', SCREENS.credits.open)}
+      <nav class="corner">${button('open-notebooks', SCREENS.notebooks.open)}${button('open-credits', SCREENS.credits.open)}</nav>
+    </section>
+    <section id="notebooks" class="veil" role="dialog" aria-labelledby="notebooks-title" hidden>
+      <div class="panel">
+        <h1 id="notebooks-title">${SCREENS.notebooks.title}</h1>
+        <p>${SCREENS.notebooks.text}</p>
+        <div class="columns">
+          <figure role="img" aria-label="${SCREENS.notebooks.qr}">${notebooksQr}</figure>
+          <div><p>${SCREENS.notebooks.scan}</p><p>${SCREENS.notebooks.download}</p>${notebookLink(1)}${notebookLink(2)}</div>
+        </div>
+        ${button('close-notebooks')}
+      </div>
     </section>
     <section id="credits" class="veil" role="dialog" aria-labelledby="credits-title" hidden>
       <div class="panel">
@@ -74,7 +81,7 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     return element;
   };
   const [objective, answer, together, tools] = [find('#objective'), find('#answer'), find('#together'), find('#tools')];
-  const [hints, welcome, card] = [find('#hints'), find('#welcome'), find('#card')];
+  const [hints, welcome, card, notebooks] = [find('#hints'), find('#welcome'), find('#card'), find('#notebooks')];
   const [start, resume, nextHint] = [find('#start'), find('#resume'), find('#next-hint')];
   const cardButton = find('#card button');
   const updateHold = createHoldBar(together, SCREENS.hold);
@@ -103,14 +110,40 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
 
   /** Erasing a game takes two clicks: the first one only changes the button. */
   let mustAsk = false;
+  /** The demonstration is played without notebooks. */
+  let needsNotebooks = false;
+  /** What closing the notebooks does: start a new game, or go back to the welcome. */
+  let isStarting = false;
+
+  /** The notebooks have their own screen. It comes after the introduction, and can be opened again when resuming. */
+  function showNotebooks(beforeStart: boolean) {
+    isStarting = beforeStart;
+    find('#close-notebooks').textContent = beforeStart ? SCREENS.notebooks.ready : SCREENS.notebooks.close;
+    welcome.hidden = true;
+    notebooks.hidden = false;
+    find('#close-notebooks').focus();
+  }
+  function closeNotebooks() {
+    notebooks.hidden = true;
+    welcome.hidden = false;
+    (resume.hidden ? start : resume).focus();
+  }
+  function startGame() {
+    notebooks.hidden = true;
+    welcome.hidden = true;
+    actions.onStart();
+  }
+  find('#open-notebooks').addEventListener('click', () => showNotebooks(false));
+  find('#close-notebooks').addEventListener('click', () => (isStarting ? startGame() : closeNotebooks()));
+
   start.addEventListener('click', () => {
     if (mustAsk) {
       mustAsk = false;
       start.textContent = SCREENS.eraseGame;
       return;
     }
-    welcome.hidden = true;
-    actions.onStart();
+    if (needsNotebooks) showNotebooks(true);
+    else startGame();
   });
   resume.addEventListener('click', () => {
     welcome.hidden = true;
@@ -136,22 +169,24 @@ export function createScreens(root: HTMLElement, actions: ScreenActions) {
     if (event.key !== 'Escape') return;
     toggleHints(false);
     if (!find('#credits').hidden) showCredits(false);
+    if (!notebooks.hidden) closeNotebooks();
   });
 
   return {
     /** True while a panel covers the game. */
-    isCovered: () => [hints, welcome, card].some((panel) => !panel.hidden),
+    isCovered: () => [hints, welcome, notebooks, card].some((panel) => !panel.hidden),
 
-    /** True while the players read the welcome or a card: the puzzle must not show behind it. */
-    isReading: () => [welcome, card].some((panel) => !panel.hidden),
+    /** True while the players read the welcome, the notebooks' screen or a card: the puzzle must not show behind it. */
+    isReading: () => [welcome, notebooks, card].some((panel) => !panel.hidden),
 
-    /** "hasNotebooks": the demonstration is played without any. */
     showWelcome(text: Card, canResume: boolean, hasNotebooks: boolean) {
       fill(welcome, text);
       mustAsk = canResume;
       start.textContent = canResume ? SCREENS.newGame : SCREENS.start;
       resume.hidden = !canResume;
-      find('#notebooks').hidden = !hasNotebooks;
+      needsNotebooks = hasNotebooks;
+      // A new game shows them anyway.
+      find('#open-notebooks').hidden = !hasNotebooks || !canResume;
       welcome.hidden = false;
       (canResume ? resume : start).focus();
     },

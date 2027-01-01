@@ -20,7 +20,7 @@ The final game went through both tests in 3D: pairs solved all seven puzzles, an
 ## Playing
 **Play online: https://arobasemalick.github.io/escape-game/** You need a computer with a large screen, a mouse, a keyboard and speakers, and two phones.
 
-1. On the home page, each player scans the code with their phone and takes their own notebook, **never the other one**. The covers reveal nothing.
+1. After the introduction, each player scans the code with their phone and takes their own notebook, **never the other one**. The covers reveal nothing.
 2. Each player keeps their notebook to themselves, and describes it out loud.
 3. The screen says who takes the mouse. Some answers are confirmed together: each player holds their key, S for player 1, L for player 2.
 

@@ -109,11 +109,40 @@ for (const place of [1, 2, 3]) {
 test('a wrong answer opens nothing', async ({ page }) => {
   await page.goto('/');
   await page.click('#start');
+  await page.click('#close-notebooks');
   await closeCard(page);
   // Nothing was touched.
   await page.click('#confirm');
   expect(await puzzleNumber(page)).toBe(1);
   expect(await page.locator('#card').isVisible()).toBe(false);
+});
+
+test('the notebooks have their own screen, after the introduction or when resuming', async ({ page }) => {
+  const visible = (selector: string) => page.locator(selector).isVisible();
+  await page.goto('/');
+  // A new game: introduction, notebooks, then the first place.
+  await page.waitForSelector('#start:visible');
+  expect(await visible('#open-notebooks')).toBe(false);
+  await page.click('#start');
+  expect(await visible('#notebooks')).toBe(true);
+  expect(await visible('#welcome')).toBe(false);
+  // Changing one's mind goes back to the introduction.
+  await page.keyboard.press('Escape');
+  expect(await visible('#welcome')).toBe(true);
+  await page.click('#start');
+  await page.click('#close-notebooks');
+  expect(await visible('#notebooks')).toBe(false);
+  await closeCard(page);
+  await page.click('#confirm');
+  // Resuming goes straight to the game, but the notebooks can still be found.
+  await page.reload();
+  await page.click('#open-notebooks');
+  expect(await visible('#notebooks')).toBe(true);
+  await page.click('#close-notebooks');
+  expect(await visible('#resume')).toBe(true);
+  await page.click('#resume');
+  expect(await visible('#notebooks')).toBe(false);
+  expect(await visible('#objective')).toBe(true);
 });
 
 test('the demonstration has its own address, and none of the real game', async ({ page }) => {

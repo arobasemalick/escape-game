@@ -36,6 +36,7 @@ test('the game starts, with its fonts and its music', async ({ page }) => {
   const problems = watch(page);
   await page.goto('./');
   await page.click('#start');
+  await page.click('#close-notebooks');
   await page.waitForFunction(() => {
     const player = document.querySelector('audio');
     return player !== null && !player.paused && player.currentTime > 0;
@@ -58,19 +59,22 @@ test('the prototype starts', async ({ page }) => {
 });
 
 test('every recording is there', async ({ request }) => {
+  // GitHub Pages says "audio/mp3" where Vite says "audio/mpeg".
   const answers = await Promise.all(PIECES.map(({ file }) => request.head(`audio/${file}`)));
-  const found = answers.filter((answer) => answer.ok() && /^(audio|application)\/(ogg|mpeg)/.test(answer.headers()['content-type'] ?? ''));
+  const found = answers.filter((answer) => answer.ok() && /^(audio|application)\/(ogg|mpeg|mp3)/.test(answer.headers()['content-type'] ?? ''));
   expect(found.length).toBe(PIECES.length);
 });
 
-test('the home page gives two different notebooks, and the credits', async ({ page }) => {
+test('the game gives two different notebooks, and the credits', async ({ page }) => {
   await page.goto('./');
+  await page.click('#start');
   await page.waitForSelector('#notebooks:visible');
   expect(await page.locator('#notebooks svg').count()).toBe(1);
   const notebooks = [await download(page, 'Carnet du joueur 1'), await download(page, 'Carnet du joueur 2')] as const;
   expect(notebooks.every(isPdf)).toBe(true);
   expect(notebooks[0].equals(notebooks[1])).toBe(false);
   // Downloading must not leave the game.
+  await page.keyboard.press('Escape');
   await page.click('#open-credits');
   expect(await page.locator('#credits li:visible').count()).toBe(PIECES.length);
   await page.keyboard.press('Escape');

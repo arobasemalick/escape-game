@@ -75,7 +75,7 @@ export async function openGame(page: Page, address: string, { puzzles }: Vault, 
   await page.waitForSelector(previous ? '#resume:visible' : '#start:visible');
   // The last hint gives the solution: without this, any tester could win. The notebooks would give the other half.
   // A new game would start from the first puzzle, not from the one to test.
-  await page.addStyleTag({ content: `#open-hints, #notebooks, #open-credits${previous ? ', #start' : ''} { display: none !important; }` });
+  await page.addStyleTag({ content: `#open-hints, #notebooks .columns, .corner${previous ? ', #start' : ''} { display: none !important; }` });
 }
 
 interface Hired extends Tester {
